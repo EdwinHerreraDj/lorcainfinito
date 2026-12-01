@@ -1,0 +1,105 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CabeceraPagina from '../../components/CabeceraPagina.astro';
+import { investigaciones, numeroExpediente } from '../../lib/investigacion';
+import { migasJsonLd, organizacionRef, urlAbsoluta, type Miga } from '../../lib/jsonld';
+
+const lista = await investigaciones();
+const migas: Miga[] = [{ texto: 'Inicio', href: '/' }, { texto: 'Investigación', href: '/investigacion' }];
+
+const jsonLd = [
+  {
+    '@type': 'CollectionPage',
+    name: 'Investigación · Fondo documental de Lorca Infinito',
+    url: urlAbsoluta('/investigacion'),
+    inLanguage: 'es-ES',
+    publisher: organizacionRef,
+    about: { '@type': 'Person', name: 'Federico García Lorca' },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: lista.map((inv, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: urlAbsoluta(`/investigacion/${inv.id}`),
+        name: inv.data.titulo,
+      })),
+    },
+  },
+  migasJsonLd(migas, '/investigacion'),
+];
+---
+
+<BaseLayout
+  title="Investigación: documentos originales sobre Lorca | Lorca Infinito"
+  description="Fondo documental de Lorca Infinito: documentos originales sobre el asesinato de Federico García Lorca y sobre quienes siguieron sus huellas en Granada."
+  jsonLd={jsonLd}
+>
+  <CabeceraPagina
+    migas={migas}
+    rotulo="Investigación · Fondo documental"
+    entradilla="Lorca Infinito reúne un fondo documental con documentos originales que ayudan a conocer mejor las circunstancias del asesinato de Federico García Lorca y a los testigos e investigadores que, años después, siguieron sus huellas en Granada."
+    fantasma="Archivo"
+  >
+    Tras las huellas de <em class="text-granada-claro">Lorca</em>
+  </CabeceraPagina>
+
+  <section class="contenedor pb-24 lg:pb-36" aria-label="Expedientes">
+    <ol class="border-t border-papel/10">
+      {
+        lista.map((inv, i) => (
+          <li class="border-b border-papel/10">
+            <a
+              href={`/investigacion/${inv.id}`}
+              class="group grid items-center gap-8 py-14 md:grid-cols-12 md:gap-12 lg:py-20"
+              data-cursor="Leer<br>expediente"
+            >
+              <div class:list={['md:col-span-5', { 'md:order-2 md:col-start-8': i % 2 === 1 }]}>
+                <div data-anim="imagen" class="mx-auto aspect-[3/4] max-w-sm overflow-hidden rounded-sm bg-papel shadow-2xl shadow-black/60 md:max-w-none">
+                  <Image
+                    src={inv.data.imagen}
+                    alt={inv.data.imagenAlt}
+                    widths={[360, 540, 720]}
+                    sizes="(min-width: 768px) 38vw, 24rem"
+                    class="size-full object-cover object-top transition duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                </div>
+              </div>
+              <div class:list={['md:col-span-7', { 'md:order-1': i % 2 === 1 }]}>
+                <p data-anim="aparecer" class="text-xs font-semibold tracking-rotulo text-granada-claro uppercase">
+                  Expediente {numeroExpediente(inv.data.orden)}
+                </p>
+                <h2
+                  data-anim="titulo"
+                  class="mt-5 font-display text-4xl leading-[1.05] text-balance transition-colors group-hover:text-granada-claro sm:text-5xl lg:text-6xl"
+                >
+                  {inv.data.titulo}
+                </h2>
+                <p data-anim="aparecer" class="mt-6 max-w-xl text-base leading-relaxed text-ceniza sm:text-lg">
+                  {inv.data.descripcion}
+                </p>
+                <dl data-anim="aparecer" class="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+                  <div>
+                    <dt class="text-xs tracking-rotulo text-ceniza uppercase">Documento</dt>
+                    <dd class="mt-1">{inv.data.documento}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-xs tracking-rotulo text-ceniza uppercase">Fecha</dt>
+                    <dd class="mt-1">{inv.data.fechaDocumento}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-xs tracking-rotulo text-ceniza uppercase">Lugar</dt>
+                    <dd class="mt-1">{inv.data.lugar}</dd>
+                  </div>
+                </dl>
+                <span data-anim="aparecer" class="enlace-flecha mt-10">
+                  Leer la investigación <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
+                </span>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</BaseLayout>

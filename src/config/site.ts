@@ -56,6 +56,7 @@ export const site = {
     { texto: 'La asociación', href: '/la-asociacion' },
     { texto: 'La exposición', href: '/exposicion' },
     { texto: 'Colección', href: '/coleccion' },
+    { texto: 'Investigación', href: '/investigacion' },
     { texto: 'Lorquiario', href: '/lorquiario' },
     { texto: 'Contacto', href: '/contacto' },
   ],

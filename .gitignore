@@ -12,3 +12,6 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+
+# Material original del cliente (textos y fotos de partida): no se versiona
+/investigacion/
