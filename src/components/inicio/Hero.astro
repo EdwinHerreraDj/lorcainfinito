@@ -1,0 +1,137 @@
+---
+import { Picture } from 'astro:assets';
+import { hero } from '../../data/inicio';
+
+const palabras = ['Poesía', 'Teatro', 'Duende', 'Granada', 'Romancero', 'Nueva York', 'Generación del 27', 'Música'];
+---
+
+<section data-hero class="relative isolate overflow-hidden pt-18 lg:pt-22" aria-labelledby="hero-titulo">
+  <!-- Fondo: la Alhambra en blanco y negro -->
+  <!-- En móvil ocupa solo la parte alta (así no se estira ni se pixela); en escritorio, todo el hero -->
+  <div
+    data-hero-fondo
+    aria-hidden="true"
+    class="absolute inset-x-0 top-0 -z-10 h-[78svh] overflow-hidden lg:inset-0 lg:h-auto"
+  >
+    <Picture
+            pictureAttributes={{ class: 'block size-full' }}
+      src={hero.fondo}
+      alt=""
+      formats={['avif', 'webp']}
+      widths={[640, 1024, 1440, 1920]}
+      sizes="(min-width: 1024px) 100vw, 120svh"
+      loading="eager"
+      class="size-full scale-105 object-cover object-[62%_40%] opacity-70 lg:object-[50%_35%] lg:opacity-75"
+    />
+    <div class="absolute inset-0 bg-linear-to-r from-noche/90 via-noche/55 to-noche/10 lg:from-noche/95 lg:via-noche/60"></div>
+    <div class="absolute inset-0 bg-linear-to-t from-noche via-noche/20 to-noche/60"></div>
+  </div>
+
+  <!-- Rótulo fantasma, como en la web original -->
+  <span
+    data-deriva="-12"
+    aria-hidden="true"
+    class="pointer-events-none absolute bottom-16 -left-4 -z-10 hidden font-display text-[11rem] leading-none whitespace-nowrap text-transparent italic select-none lg:block lg:text-[22rem]"
+    style="-webkit-text-stroke: 1px rgb(244 238 228 / 0.14)">Lorca</span
+  >
+
+  <div class="contenedor grid min-h-[calc(100dvh-4.5rem)] items-center gap-10 py-12 lg:min-h-[calc(100dvh-5.5rem)] lg:grid-cols-12 lg:gap-14 lg:py-16">
+    <div data-hero-texto class="relative z-10 lg:col-span-7">
+      <p data-hero-resto class="rotulo">{hero.antetitulo}</p>
+      <h1 id="hero-titulo" class="mt-6">
+        <span class="block font-display text-7xl leading-[0.95] font-medium sm:text-8xl xl:text-[9.5rem]">
+          <span data-hero-letras class="block">Lorca</span>
+          <em data-hero-letras class="-mt-1 block pr-4 text-granada-claro italic lg:ml-16">Infinito</em>
+        </span>
+        <span data-hero-sub class="mt-6 block max-w-xl font-display text-2xl leading-snug text-papel/90 italic sm:text-3xl">
+          {hero.subtitulo}
+        </span>
+      </h1>
+      <p data-hero-resto class="mt-8 max-w-lg text-base leading-relaxed text-papel/75 sm:text-lg">{hero.entradilla}</p>
+      <div data-hero-resto class="mt-10 flex flex-wrap gap-4">
+        {
+          hero.acciones.map((a) => (
+            <a href={a.href} data-magnetico class={a.principal ? 'boton-principal' : 'boton-secundario backdrop-blur-sm'}>
+              {a.texto}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <figure class="relative mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none">
+      <div
+        data-hero-imagen
+        data-cursor="Ver la<br>colección"
+        class="relative aspect-[4/5] overflow-hidden rounded-sm shadow-2xl shadow-black/60"
+      >
+        <a href="/coleccion" class="block size-full" aria-label="Ver la colección">
+          <Picture
+            pictureAttributes={{ class: 'block size-full' }}
+            src={hero.imagen}
+            alt={hero.imagenAlt}
+            formats={['avif', 'webp']}
+            widths={[400, 640, 900, 1200]}
+            sizes="(min-width: 1024px) 38vw, (min-width: 448px) 28rem, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            class="size-full scale-115 object-cover object-top"
+          />
+        </a>
+        <div class="pointer-events-none absolute inset-0 ring-1 ring-papel/15 ring-inset"></div>
+      </div>
+
+      <!-- Insignia giratoria -->
+      <div
+        data-hero-resto
+        aria-hidden="true"
+        class="absolute -bottom-12 -left-12 hidden size-36 items-center justify-center rounded-full bg-noche lg:flex"
+      >
+        <svg viewBox="0 0 100 100" class="girar absolute inset-0 size-full">
+          <defs>
+            <path id="circulo-insignia" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"></path>
+          </defs>
+          <text class="fill-papel text-[8.4px] font-semibold tracking-[0.32em] uppercase">
+            <textPath href="#circulo-insignia">Desliza · Descubre · Lorca vive ·</textPath>
+          </text>
+        </svg>
+        <span class="font-display text-4xl text-granada-claro">∞</span>
+      </div>
+
+      <figcaption data-hero-resto class="mt-4 flex items-center justify-end gap-2 text-xs tracking-wide text-ceniza">
+        {hero.pieDeObra && <span class="font-display text-base text-papel italic">{hero.pieDeObra} ·</span>}
+        Colección Lorca Infinito
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="overflow-hidden border-y border-papel/10 bg-noche py-5" aria-hidden="true">
+    <div data-cinta class="cinta flex w-max font-display text-2xl whitespace-nowrap text-papel/50 italic sm:text-4xl">
+      {
+        [0, 1].map(() => (
+          <div class="flex gap-10 pr-10">
+            {palabras.map((p) => (
+              <span class="flex items-center gap-10">
+                {p}
+                <span class="text-base text-granada not-italic">∞</span>
+              </span>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Sin JavaScript la cinta se mueve sola con CSS */
+  :global(html:not(.anim-listo)) .cinta,
+  :global(html.sin-anim) .cinta {
+    animation: cinta 45s linear infinite;
+  }
+  @keyframes cinta {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

@@ -1,0 +1,229 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image, Picture, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Migas from '../../components/Migas.astro';
+import Llamada from '../../components/inicio/Llamada.astro';
+import { obras, imagenPrincipal, type Obra } from '../../data/obras';
+import { site } from '../../config/site';
+import { migasJsonLd, organizacionRef, urlAbsoluta, type Miga } from '../../lib/jsonld';
+
+export const getStaticPaths = (() =>
+  obras.map((obra, i) => ({
+    params: { slug: obra.slug },
+    props: {
+      obra,
+      indice: i,
+      anterior: obras[(i - 1 + obras.length) % obras.length],
+      siguiente: obras[(i + 1) % obras.length],
+    },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  obra: Obra;
+  indice: number;
+  anterior: Obra;
+  siguiente: Obra;
+}
+
+const { obra, indice, anterior, siguiente } = Astro.props;
+const ruta = `/coleccion/${obra.slug}`;
+const principal = imagenPrincipal(obra);
+const esVertical = principal === obra.vertical;
+const numero = String(indice + 1).padStart(2, '0');
+const total = String(obras.length).padStart(2, '0');
+
+// Imagen para redes: la horizontal recortada a 1200×630 si existe; si no, la vertical tal cual.
+const social = obra.horizontal
+  ? await getImage({ src: obra.horizontal, width: 1200, height: 630, fit: 'cover', format: 'jpg' })
+  : await getImage({ src: principal, format: 'jpg' });
+const socialAncho = Number(social.attributes.width ?? principal.width);
+const socialAlto = Number(social.attributes.height ?? principal.height);
+
+const migas: Miga[] = [
+  { texto: 'Inicio', href: '/' },
+  { texto: 'Colección', href: '/coleccion' },
+  { texto: obra.titulo, href: ruta },
+];
+
+const descripcion = `${obra.titulo}: ${obra.resumen} Colección Lorca Infinito, Granada.`.slice(0, 160);
+
+const jsonLd = [
+  {
+    '@type': 'VisualArtwork',
+    name: obra.titulo,
+    url: urlAbsoluta(ruta),
+    image: urlAbsoluta(social.src),
+    description: obra.resumen,
+    artform: 'Ilustración digital',
+    about: { '@type': 'Person', name: 'Federico García Lorca' },
+    isPartOf: { '@type': 'Collection', name: 'Colección Lorca Infinito', url: urlAbsoluta('/coleccion') },
+    provider: organizacionRef,
+    inLanguage: site.idioma,
+  },
+  migasJsonLd(migas, ruta),
+];
+---
+
+<BaseLayout
+  title={`${obra.titulo} · Colección Lorca Infinito`}
+  description={descripcion}
+  image={social.src}
+  imageAlt={obra.alt}
+  imageWidth={socialAncho}
+  imageHeight={socialAlto}
+  jsonLd={jsonLd}
+>
+  <article>
+    <div class="contenedor pt-28 lg:pt-36">
+      <Migas migas={migas} />
+    </div>
+    <div class="contenedor grid gap-12 pt-8 pb-20 lg:grid-cols-12 lg:gap-16 lg:pt-12 lg:pb-32">
+      <!-- Imagen -->
+      <figure class:list={['lg:col-span-6', { 'lg:col-span-7': !esVertical }]}>
+        <div class="lg:sticky lg:top-28">
+          <div data-anim="imagen" class="overflow-hidden rounded-sm bg-carbon shadow-2xl shadow-black/50">
+            <Picture
+              src={principal}
+              alt={obra.alt}
+              formats={['avif', 'webp']}
+              widths={[400, 640, 960, 1280]}
+              sizes={esVertical ? '(min-width: 1024px) 45vw, 100vw' : '(min-width: 1024px) 55vw, 100vw'}
+              loading="eager"
+              fetchpriority="high"
+              class="w-full"
+            />
+          </div>
+          <figcaption class="mt-4 flex items-center justify-between text-xs tracking-wide text-ceniza">
+            <span><span class="font-display text-base text-papel italic">{obra.titulo}</span> · Colección Lorca Infinito</span>
+            <span class="font-display text-base text-granada-claro italic">{numero} / {total}</span>
+          </figcaption>
+        </div>
+      </figure>
+
+      <!-- Texto -->
+      <div class:list={['lg:col-span-5 lg:col-start-8', { 'lg:col-span-4 lg:col-start-9': !esVertical }]}>
+        <p data-anim="aparecer" class="rotulo">Obra {numero} · {obra.tema}</p>
+        <h1 data-anim="titulo" class="mt-5 font-display text-6xl leading-[0.95] font-medium text-balance sm:text-7xl xl:text-8xl">
+          {obra.titulo}
+        </h1>
+        <p data-anim="aparecer" class="mt-8 font-display text-2xl leading-snug text-papel/90 italic sm:text-3xl">
+          {obra.resumen}
+        </p>
+
+        <dl data-anim="escalonar" class="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-papel/10 bg-papel/10 text-sm">
+          <div class="bg-noche p-4">
+            <dt class="text-xs tracking-rotulo text-ceniza uppercase">Técnica</dt>
+            <dd class="mt-1">Ilustración digital</dd>
+          </div>
+          <div class="bg-noche p-4">
+            <dt class="text-xs tracking-rotulo text-ceniza uppercase">Tema</dt>
+            <dd class="mt-1">{obra.tema}</dd>
+          </div>
+          <div class="col-span-2 bg-noche p-4">
+            <dt class="text-xs tracking-rotulo text-ceniza uppercase">Colección</dt>
+            <dd class="mt-1">Lorca Infinito · Granada</dd>
+          </div>
+        </dl>
+
+        <section class="mt-14" aria-labelledby="claves-titulo">
+          <h2 id="claves-titulo" data-anim="titulo" class="font-display text-4xl leading-tight">Claves para mirarla</h2>
+          <div data-anim="escalonar" class="mt-6 space-y-5 text-base leading-relaxed text-papel/80 sm:text-lg">
+            {obra.claves.map((p) => <p>{p}</p>)}
+          </div>
+        </section>
+
+        {
+          obra.verso && (
+            <figure data-anim="aparecer" class="mt-14 border-l-2 border-granada py-2 pl-7">
+              <blockquote class="font-display text-2xl leading-snug italic sm:text-3xl">
+                <p>
+                  {obra.verso.lineas.map((linea, i) => (
+                    <>
+                      {linea}
+                      {i < obra.verso!.lineas.length - 1 && <br />}
+                    </>
+                  ))}
+                </p>
+              </blockquote>
+              <figcaption class="mt-5 text-sm text-ceniza">
+                <cite>{obra.verso.fuente}</cite>
+              </figcaption>
+            </figure>
+          )
+        }
+
+        <div data-anim="aparecer" class="mt-14 flex flex-wrap gap-4">
+          <a href="/exposicion" data-magnetico class="boton-principal">Visita la exposición</a>
+          <a href="/coleccion" data-magnetico class="boton-secundario">Toda la colección</a>
+        </div>
+      </div>
+    </div>
+
+    {
+      obra.vertical && obra.horizontal && (
+        <section class="pb-20 lg:pb-32" aria-label={`${obra.titulo}, formato horizontal`}>
+          <figure class="contenedor">
+            <div data-anim="imagen" data-parallax="8" class="aspect-[16/9] overflow-hidden rounded-sm">
+              <Picture
+            pictureAttributes={{ class: 'block size-full' }}
+                src={obra.horizontal}
+                alt={obra.alt}
+                formats={['avif', 'webp']}
+                widths={[640, 1024, 1440, 1920]}
+                sizes="(min-width: 1280px) 80rem, 100vw"
+                class="size-full object-cover"
+              />
+            </div>
+            <figcaption class="mt-4 text-xs tracking-wide text-ceniza">
+              <span class="font-display text-base text-papel italic">{obra.titulo}</span> · Formato horizontal
+            </figcaption>
+          </figure>
+        </section>
+      )
+    }
+
+    <!-- Navegación entre obras -->
+    <nav aria-label="Otras obras" class="border-t border-papel/10">
+      <div class="contenedor grid md:grid-cols-2">
+        {
+          [
+            { obra: anterior, etiqueta: 'Obra anterior', flecha: '←' },
+            { obra: siguiente, etiqueta: 'Obra siguiente', flecha: '→' },
+          ].map(({ obra: o, etiqueta, flecha }, i) => (
+            <a
+              href={`/coleccion/${o.slug}`}
+              rel={i === 0 ? 'prev' : 'next'}
+              data-cursor={i === 0 ? '←' : '→'}
+              class:list={[
+                'group flex items-center gap-6 py-10 lg:py-14',
+                i === 0 ? 'md:border-r md:border-papel/10 md:pr-10' : 'flex-row-reverse text-right md:pl-10',
+              ]}
+            >
+              <div class="h-28 w-20 shrink-0 overflow-hidden rounded-sm bg-carbon sm:h-36 sm:w-26">
+                <Image
+                  src={imagenPrincipal(o)}
+                  alt=""
+                  width={208}
+                  class="size-full object-cover grayscale transition duration-700 group-hover:scale-110 group-hover:grayscale-0"
+                />
+              </div>
+              <div>
+                <p class="text-xs font-semibold tracking-rotulo text-ceniza uppercase">
+                  {i === 0 && <span aria-hidden="true">{flecha} </span>}
+                  {etiqueta}
+                  {i === 1 && <span aria-hidden="true"> {flecha}</span>}
+                </p>
+                <p class="mt-2 font-display text-3xl leading-tight transition-colors group-hover:text-granada-claro sm:text-4xl">
+                  {o.titulo}
+                </p>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </nav>
+  </article>
+
+  <Llamada />
+</BaseLayout>

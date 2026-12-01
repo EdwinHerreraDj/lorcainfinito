@@ -1,0 +1,14 @@
+# Dependencias y compilación
+node_modules/
+dist/
+.astro/
+
+# Entorno
+.env
+.env.*
+!.env.example
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.log

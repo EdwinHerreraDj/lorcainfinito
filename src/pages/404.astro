@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PaginaMensaje from '../components/PaginaMensaje.astro';
+import fondoAlhambra from '../assets/inicio/alhambra-blanco-y-negro.jpg';
+---
+
+<BaseLayout
+  title="Página no encontrada · Lorca Infinito"
+  description="La página que buscas no existe o ha cambiado de sitio."
+  noindex
+>
+  <PaginaMensaje
+    rotulo="Error 404"
+    imagen={fondoAlhambra}
+    imagenAlt="La Alhambra en blanco y negro con Sierra Nevada al fondo."
+    texto="Esta página se ha perdido por las cuestas del Albaicín. Puede que haya cambiado de dirección al renovar la web: vuelve al inicio o recorre la colección."
+    verso={{ lineas: ['Aunque sepa los caminos', 'yo nunca llegaré a Córdoba.'], fuente: 'Canción de jinete. Canciones' }}
+    acciones={[
+      { texto: 'Volver al inicio', href: '/', principal: true },
+      { texto: 'Ver la colección', href: '/coleccion' },
+      { texto: 'Contacto', href: '/contacto' },
+    ]}
+  >
+    Camino <em class="text-granada-claro">perdido</em>
+  </PaginaMensaje>
+</BaseLayout>

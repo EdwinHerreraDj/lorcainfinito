@@ -1,0 +1,95 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/marca/logo-vertical.png';
+import firma from '../assets/marca/firma-lorca.png';
+import { site, direccionCompleta, whatsappHref, redesActivas } from '../config/site';
+
+const anio = new Date().getFullYear();
+---
+
+<footer class="relative overflow-hidden border-t border-papel/10 bg-carbon">
+  <Image
+    src={firma}
+    alt=""
+    width={270}
+    class="pointer-events-none absolute -right-16 -bottom-10 w-[34rem] max-w-none opacity-[0.05] select-none"
+  />
+
+  <div class="contenedor relative grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-12 lg:py-20">
+    <div class="lg:col-span-4">
+      <Image src={logo} alt={site.nombre} height={140} densities={[1, 2]} class="h-32 w-auto" />
+      <p class="mt-6 max-w-xs text-sm leading-relaxed text-ceniza">
+        Asociación cultural nacida en Granada para preservar y difundir el legado de Federico García Lorca a través del
+        arte contemporáneo.
+      </p>
+    </div>
+
+    <nav aria-label="Secciones" class="lg:col-span-3">
+      <p class="text-xs font-semibold tracking-rotulo text-papel/60 uppercase">Explora</p>
+      <ul class="mt-5 space-y-3">
+        {
+          site.navegacion.map((item) => (
+            <li>
+              <a href={item.href} class="font-display text-xl text-papel/85 transition-colors hover:text-granada-claro">
+                {item.texto}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="lg:col-span-5">
+      <p class="text-xs font-semibold tracking-rotulo text-papel/60 uppercase">Contacto</p>
+      <address class="mt-5 space-y-3 text-sm leading-relaxed text-papel/85 not-italic">
+        <p>{direccionCompleta}</p>
+        <p>
+          <a href={`tel:${site.contacto.telefonoHref}`} class="transition-colors hover:text-granada-claro"
+            >{site.contacto.telefono}</a
+          >
+          <span class="mx-2 text-sepia" aria-hidden="true">·</span>
+          <a href={whatsappHref()} class="transition-colors hover:text-granada-claro" target="_blank" rel="noopener"
+            >WhatsApp</a
+          >
+        </p>
+        <p>
+          <a href={`mailto:${site.contacto.email}`} class="transition-colors hover:text-granada-claro"
+            >{site.contacto.email}</a
+          >
+        </p>
+      </address>
+      {
+        redesActivas.length > 0 && (
+          <ul class="mt-6 flex flex-wrap gap-5 text-sm">
+            {redesActivas.map((red) => (
+              <li>
+                <a href={red.url} target="_blank" rel="noopener" class="text-papel/85 hover:text-granada-claro">
+                  {red.nombre}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+
+  <div class="border-t border-papel/10">
+    <div
+      class="contenedor relative flex flex-col gap-4 py-6 text-xs text-ceniza sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p>© {anio} {site.nombreLegal} · Granada</p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        {
+          site.legal.map((item) => (
+            <li>
+              <a href={item.href} class="transition-colors hover:text-papel">
+                {item.texto}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Migas from './Migas.astro';
+import firma from '../assets/marca/firma-lorca.png';
+import { migasJsonLd, type Miga } from '../lib/jsonld';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  ruta: string;
+  actualizado: string;
+}
+
+const { titulo, descripcion, ruta, actualizado } = Astro.props;
+const migas: Miga[] = [{ texto: 'Inicio', href: '/' }, { texto: titulo, href: ruta }];
+---
+
+<BaseLayout title={`${titulo} · Lorca Infinito`} description={descripcion} jsonLd={[migasJsonLd(migas, ruta)]}>
+  <article class="relative overflow-hidden">
+    <Image
+      src={firma}
+      alt=""
+      width={270}
+      class="pointer-events-none absolute top-28 -right-10 hidden w-[28rem] max-w-none opacity-[0.06] select-none lg:block"
+    />
+    <header class="contenedor pt-28 lg:pt-36">
+      <Migas migas={migas} />
+      <p data-anim="aparecer" class="rotulo mt-10">Información legal</p>
+      <h1 data-anim="titulo" class="mt-6 font-display text-5xl leading-none font-medium sm:text-7xl">{titulo}</h1>
+      <p class="mt-6 text-sm text-ceniza">Última actualización: {actualizado}</p>
+    </header>
+    <div class="contenedor py-14 lg:py-20">
+      <div
+        class="prose prose-invert max-w-3xl prose-headings:font-display prose-headings:font-medium prose-h2:mt-12 prose-h2:text-3xl prose-p:text-papel/80 prose-a:text-granada-claro prose-strong:text-papel prose-li:text-papel/80 prose-li:marker:text-granada-claro prose-th:text-papel prose-td:text-papel/80"
+      >
+        <slot />
+      </div>
+    </div>
+  </article>
+</BaseLayout>

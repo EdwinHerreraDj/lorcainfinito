@@ -1,0 +1,159 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../config/site';
+import { rutaLimpia } from '../lib/rutas';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Ruta de una imagen en /public para Open Graph (1200×630). */
+  image?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  /** Datos estructurados propios de la página, que se suman a los generales. */
+  jsonLd?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  image = site.imagenSocial,
+  imageAlt = 'Logotipo de Lorca Infinito junto a tres ilustraciones de la colección.',
+  imageWidth = 1200,
+  imageHeight = 630,
+  type = 'website',
+  noindex = false,
+  jsonLd = [],
+} = Astro.props;
+
+const canonical = new URL(rutaLimpia(Astro.url.pathname), Astro.site);
+const imageUrl = new URL(image, Astro.site);
+const { direccion } = site.contacto;
+
+const organizacionId = `${site.url}/#organizacion`;
+const grafo = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': organizacionId,
+      name: site.nombre,
+      legalName: site.nombreLegal,
+      url: site.url,
+      logo: new URL('/icon-512.png', Astro.site).href,
+      image: imageUrl.href,
+      description: site.descripcion,
+      email: site.contacto.email,
+      telephone: site.contacto.telefonoHref,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: direccion.calle,
+        postalCode: direccion.codigoPostal,
+        addressLocality: direccion.ciudad,
+        addressRegion: direccion.provincia,
+        addressCountry: direccion.pais,
+      },
+      areaServed: { '@type': 'City', name: 'Granada' },
+      knowsAbout: ['Federico García Lorca', 'Generación del 27', 'Ilustración digital', 'Poesía', 'Teatro'],
+      sameAs: site.redes.filter((r) => r.url).map((r) => r.url),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${site.url}/#web`,
+      url: site.url,
+      name: site.nombre,
+      inLanguage: site.idioma,
+      publisher: { '@id': organizacionId },
+    },
+    ...jsonLd,
+  ],
+};
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.nombre} />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content={String(imageWidth)} />
+    <meta property="og:image:height" content={String(imageHeight)} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0e0d0c" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(grafo)} />
+
+    <script is:inline>
+      // Activa las animaciones solo si el visitante no ha pedido reducir el movimiento.
+      // Si el script principal no arranca en 4 s, se muestra todo sin animar.
+      (function () {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var cl = document.documentElement.classList;
+        cl.add('anim');
+        setTimeout(function () {
+          if (!cl.contains('anim-listo')) cl.add('anim-listo', 'sin-anim');
+        }, 4000);
+      })();
+    </script>
+  </head>
+  <body class="min-h-dvh">
+    <div id="telon" aria-hidden="true" class="fixed inset-0 z-100">
+      <div class="telon-panel absolute inset-0 z-20 flex items-center justify-center bg-noche">
+        <div class="telon-contenido flex flex-col items-center gap-5">
+          <svg viewBox="0 0 200 100" class="w-36 sm:w-44" fill="none">
+            <path
+              class="telon-trazo"
+              d="M100 50C130 8 188 8 188 50S130 92 100 50 12 8 12 50 70 92 100 50Z"
+              stroke="#c62828"
+              stroke-width="7"
+              stroke-linecap="round"></path>
+          </svg>
+          <p class="telon-texto font-display text-3xl text-papel italic sm:text-4xl">Lorca Infinito</p>
+        </div>
+      </div>
+      <div class="telon-panel absolute inset-0 z-10 bg-granada"></div>
+    </div>
+
+    <div id="cursor" aria-hidden="true">
+      <div class="cursor-circulo"><span class="cursor-texto"></span></div>
+    </div>
+
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-60 focus:rounded-full focus:bg-papel focus:px-5 focus:py-3 focus:text-noche"
+      >Saltar al contenido</a
+    >
+    <Header />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      import '../scripts/animaciones';
+    </script>
+  </body>
+</html>

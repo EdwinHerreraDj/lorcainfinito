@@ -1,0 +1,80 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { obraPorSlug, type Obra } from '../../data/obras';
+import { obrasDestacadas } from '../../data/inicio';
+
+const seleccion = obrasDestacadas
+  .map(obraPorSlug)
+  .filter((o): o is Obra & { vertical: ImageMetadata } => Boolean(o?.vertical));
+
+const numero = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<section
+  data-galeria
+  class="relative overflow-hidden py-24 lg:flex lg:h-dvh lg:flex-col lg:justify-center lg:py-0"
+  aria-labelledby="obras-titulo"
+>
+  <div class="contenedor flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+    <div class="max-w-2xl">
+      <p data-anim="aparecer" class="rotulo">La colección</p>
+      <h2 id="obras-titulo" data-anim="titulo" class="titulo-seccion mt-5">Lorca, visto por otros ojos</h2>
+      <p data-anim="aparecer" class="mt-6 text-base leading-relaxed text-ceniza sm:text-lg">
+        Retratos, romances, amistades y obsesiones del poeta convertidos en imagen. Una selección de las obras que
+        forman Lorca Infinito.
+      </p>
+    </div>
+    <a data-anim="aparecer" href="/coleccion" class="enlace-flecha shrink-0">
+      Ver toda la colección <span aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <div data-galeria-ventana class="sin-barra mt-12 snap-x snap-mandatory scroll-px-5 overflow-x-auto sm:scroll-px-8 lg:mt-14 lg:snap-none">
+    <ul
+      data-galeria-pista
+      data-anim="escalonar"
+      class="flex w-max items-start gap-5 px-5 sm:gap-8 sm:px-8 lg:gap-12 lg:pr-[12vw] lg:pl-[max(3rem,calc((100vw-80rem)/2+3rem))]"
+    >
+      {
+        seleccion.map((obra, i) => (
+          <li data-galeria-obra class:list={['w-[68vw] shrink-0 snap-start sm:w-[40vw] lg:w-auto', { 'lg:mt-16': i % 2 === 1 }]}>
+            <a href={`/coleccion/${obra.slug}`} class="group block" data-cursor="Ver<br>obra">
+              <div class="aspect-[449/628] overflow-hidden rounded-sm bg-carbon lg:h-[52vh]">
+                <Image
+                  src={obra.vertical}
+                  alt={obra.alt}
+                  widths={[300, 449]}
+                  sizes="(min-width: 1024px) 26vw, (min-width: 640px) 40vw, 68vw"
+                  class="size-full object-cover grayscale-[35%] transition-[filter] duration-700 group-hover:grayscale-0"
+                />
+              </div>
+              <div class="mt-4 flex items-baseline gap-4">
+                <span class="font-display text-sm text-granada-claro italic">{numero(i)}</span>
+                <h3 class="font-display text-2xl leading-tight transition-transform duration-500 group-hover:translate-x-2 lg:text-3xl">
+                  {obra.titulo}
+                </h3>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+      <li class="flex w-[68vw] shrink-0 snap-start items-center justify-center sm:w-[40vw] lg:h-[52vh] lg:w-[26vw]">
+        <a
+          href="/coleccion"
+          data-magnetico
+          class="flex size-48 flex-col items-center justify-center rounded-full border border-papel/25 text-center transition-colors duration-500 hover:border-granada hover:bg-granada lg:size-56"
+        >
+          <span class="font-display text-3xl leading-tight italic">Toda la<br />colección</span>
+          <span aria-hidden="true" class="mt-2 text-xl">→</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="contenedor mt-12 hidden lg:block" aria-hidden="true">
+    <div class="h-px bg-papel/15">
+      <div data-galeria-barra class="h-px origin-left bg-granada"></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,19 @@
+---
+interface Props {
+  texto: string;
+  autor: string;
+}
+const { texto, autor } = Astro.props;
+---
+
+<section class="contenedor py-24 text-center lg:py-40" aria-label="Cita de Federico García Lorca">
+  <figure class="mx-auto max-w-5xl">
+    <span data-anim="aparecer" aria-hidden="true" class="block font-display text-8xl leading-none text-granada">“</span>
+    <blockquote class="-mt-6 font-display text-4xl leading-tight text-balance italic sm:text-6xl lg:text-7xl">
+      <p data-anim="palabras">{texto}</p>
+    </blockquote>
+    <figcaption data-anim="aparecer" class="mt-10 text-xs font-semibold tracking-rotulo text-ceniza uppercase">
+      {autor}
+    </figcaption>
+  </figure>
+</section>

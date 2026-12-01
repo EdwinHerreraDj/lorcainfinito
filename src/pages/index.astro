@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/inicio/Hero.astro';
+import Cita from '../components/inicio/Cita.astro';
+import Asociacion from '../components/inicio/Asociacion.astro';
+import Exposicion from '../components/inicio/Exposicion.astro';
+import ObrasDestacadas from '../components/inicio/ObrasDestacadas.astro';
+import Cronologia from '../components/inicio/Cronologia.astro';
+import Actividades from '../components/inicio/Actividades.astro';
+import Versos from '../components/inicio/Versos.astro';
+import Llamada from '../components/inicio/Llamada.astro';
+import UltimosArticulos from '../components/inicio/UltimosArticulos.astro';
+import { seoInicio, citaPrincipal } from '../data/inicio';
+---
+
+<BaseLayout title={seoInicio.titulo} description={seoInicio.descripcion}>
+  <Hero />
+  <Cita texto={citaPrincipal.texto} autor={citaPrincipal.autor} />
+  <Asociacion />
+  <Exposicion />
+  <ObrasDestacadas />
+  <Cronologia />
+  <Actividades />
+  <Versos />
+  <UltimosArticulos />
+  <Llamada />
+</BaseLayout>

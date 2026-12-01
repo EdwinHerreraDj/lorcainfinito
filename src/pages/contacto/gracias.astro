@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PaginaMensaje from '../../components/PaginaMensaje.astro';
+import amantesH from '../../assets/obras/amantes-horizontal.jpg';
+---
+
+<BaseLayout
+  title="Mensaje enviado · Lorca Infinito"
+  description="Hemos recibido tu mensaje. Te responderemos lo antes posible."
+  noindex
+>
+  <PaginaMensaje
+    rotulo="Mensaje enviado"
+    imagen={amantesH}
+    imagenAlt="Lorca sobre un fondo morado mientras varias manos le ofrecen rosas."
+    texto="Hemos recibido tu mensaje y te responderemos lo antes posible. Mientras tanto, puedes seguir recorriendo la colección o leer el Lorquiario."
+    verso={{ lineas: ['La poesía no quiere adeptos,', 'quiere amantes.'], fuente: 'Federico García Lorca' }}
+    acciones={[
+      { texto: 'Ver la colección', href: '/coleccion', principal: true },
+      { texto: 'Leer el Lorquiario', href: '/lorquiario' },
+    ]}
+  >
+    ¡<em class="text-granada-claro">Gracias</em>!
+  </PaginaMensaje>
+</BaseLayout>

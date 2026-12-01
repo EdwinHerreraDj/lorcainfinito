@@ -1,0 +1,240 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CabeceraPagina from '../components/CabeceraPagina.astro';
+import { seoContacto, cabecera, asuntos } from '../data/contacto';
+import { site, direccionCompleta, whatsappHref, redesActivas } from '../config/site';
+import { migasJsonLd, organizacionRef, urlAbsoluta, type Miga } from '../lib/jsonld';
+
+const migas: Miga[] = [{ texto: 'Inicio', href: '/' }, { texto: 'Contacto', href: '/contacto' }];
+const jsonLd = [
+  {
+    '@type': 'ContactPage',
+    name: seoContacto.titulo,
+    url: urlAbsoluta('/contacto'),
+    inLanguage: 'es-ES',
+    about: organizacionRef,
+  },
+  migasJsonLd(migas, '/contacto'),
+];
+
+const campo =
+  'mt-2 block w-full rounded-sm border border-papel/20 bg-carbon px-4 py-3.5 text-base text-papel placeholder:text-ceniza/70 transition-colors focus:border-granada-claro focus:outline-none aria-[invalid=true]:border-granada-claro';
+const etiqueta = 'text-xs font-semibold tracking-rotulo text-ceniza uppercase';
+---
+
+<BaseLayout title={seoContacto.titulo} description={seoContacto.descripcion} jsonLd={jsonLd}>
+  <CabeceraPagina
+    migas={migas}
+    rotulo={cabecera.rotulo}
+    entradilla={cabecera.entradilla}
+    imagen={cabecera.imagen}
+    imagenAlt={cabecera.imagenAlt}
+    pie={cabecera.pie}
+    fantasma="Escríbenos"
+  >
+    Hablemos de <em class="text-granada-claro">Lorca</em>
+  </CabeceraPagina>
+
+  <section class="contenedor pb-24 lg:pb-36" aria-label="Datos de contacto y formulario">
+    <div class="grid gap-14 lg:grid-cols-12 lg:gap-16">
+      <!-- Datos -->
+      <div data-anim="escalonar" class="space-y-10 lg:col-span-4">
+        <div>
+          <h2 class={etiqueta}>Llámanos o escríbenos</h2>
+          <p class="mt-4">
+            <a href={`tel:${site.contacto.telefonoHref}`} class="font-display text-3xl transition-colors hover:text-granada-claro">
+              {site.contacto.telefono}
+            </a>
+          </p>
+          <p class="mt-2">
+            <a href={`mailto:${site.contacto.email}`} class="text-base break-all text-papel/85 transition-colors hover:text-granada-claro">
+              {site.contacto.email}
+            </a>
+          </p>
+          <a href={whatsappHref()} target="_blank" rel="noopener" data-magnetico class="boton-secundario mt-6">
+            Escríbenos por WhatsApp
+          </a>
+        </div>
+        <div>
+          <h2 class={etiqueta}>Sede de la asociación</h2>
+          <address class="mt-4 text-base leading-relaxed text-papel/85 not-italic">{direccionCompleta}</address>
+        </div>
+        <div>
+          <h2 class={etiqueta}>La exposición</h2>
+          <p class="mt-4 text-base leading-relaxed text-papel/85">
+            {site.exposicion.lugar}<br />{site.exposicion.barrio}, {site.exposicion.ciudad}
+          </p>
+          <a href={site.exposicion.mapa} target="_blank" rel="noopener" class="enlace-flecha mt-4">
+            Cómo llegar <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        {
+          redesActivas.length > 0 && (
+            <div>
+              <h2 class={etiqueta}>Síguenos</h2>
+              <ul class="mt-4 flex flex-wrap gap-4">
+                {redesActivas.map((r) => (
+                  <li>
+                    <a href={r.url} target="_blank" rel="noopener" class="hover:text-granada-claro">
+                      {r.nombre}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+
+      <!-- Formulario -->
+      <div class="lg:col-span-8">
+        <div class="rounded-sm border border-papel/10 bg-carbon/60 p-6 sm:p-10 lg:p-12">
+          <h2 data-anim="titulo" class="font-display text-4xl leading-tight sm:text-5xl">Envíanos un mensaje</h2>
+          <p class="mt-3 text-sm text-ceniza">Los campos marcados con * son obligatorios.</p>
+
+          <div id="form-error" hidden role="alert" class="mt-6 rounded-sm border border-granada-claro/60 bg-granada/15 px-5 py-4 text-sm">
+            No hemos podido enviar el mensaje. Revisa los datos o escríbenos a
+            <a href={`mailto:${site.contacto.email}`} class="underline">{site.contacto.email}</a>.
+          </div>
+
+          <form id="formulario-contacto" action="/contacto.php" method="post" class="mt-8 grid gap-6 sm:grid-cols-2">
+            <div>
+              <label for="nombre" class={etiqueta}>Nombre *</label>
+              <input id="nombre" name="nombre" type="text" autocomplete="name" required minlength="2" maxlength="100" class={campo} />
+              <p data-error-de="nombre" class="mt-2 text-sm text-granada-claro" hidden></p>
+            </div>
+            <div>
+              <label for="email" class={etiqueta}>Correo electrónico *</label>
+              <input id="email" name="email" type="email" autocomplete="email" required maxlength="150" class={campo} />
+              <p data-error-de="email" class="mt-2 text-sm text-granada-claro" hidden></p>
+            </div>
+            <div>
+              <label for="telefono" class={etiqueta}>Teléfono</label>
+              <input id="telefono" name="telefono" type="tel" autocomplete="tel" maxlength="30" class={campo} />
+              <p data-error-de="telefono" class="mt-2 text-sm text-granada-claro" hidden></p>
+            </div>
+            <div>
+              <label for="asunto" class={etiqueta}>Asunto *</label>
+              <select id="asunto" name="asunto" required class={`${campo} appearance-none bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2020%2020%22%20fill=%22%23f0675c%22%3E%3Cpath%20d=%22M5%207l5%206%205-6z%22/%3E%3C/svg%3E')] bg-[length:1.1rem] bg-[right_1rem_center] bg-no-repeat pr-10`}>
+                <option value="" disabled selected>Elige una opción</option>
+                {asuntos.map((a) => <option value={a}>{a}</option>)}
+              </select>
+              <p data-error-de="asunto" class="mt-2 text-sm text-granada-claro" hidden></p>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="mensaje" class={etiqueta}>Mensaje *</label>
+              <textarea id="mensaje" name="mensaje" rows="6" required minlength="10" maxlength="5000" class={`${campo} resize-y`}></textarea>
+              <p data-error-de="mensaje" class="mt-2 text-sm text-granada-claro" hidden></p>
+            </div>
+
+            <!-- Campo trampa para bots: las personas no lo ven -->
+            <div class="absolute -left-[9999px]" aria-hidden="true">
+              <label for="web">No rellenes este campo</label>
+              <input id="web" name="web" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="flex items-start gap-3 text-sm leading-relaxed text-papel/85">
+                <input type="checkbox" name="privacidad" value="si" required class="mt-1 size-4 shrink-0 accent-granada" />
+                <span>
+                  He leído y acepto la <a href="/privacidad" class="underline hover:text-granada-claro">política de privacidad</a>.
+                  Usaremos tus datos solo para responder a tu mensaje. *
+                </span>
+              </label>
+              <p data-error-de="privacidad" class="mt-2 text-sm text-granada-claro" hidden></p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-5 sm:col-span-2">
+              <button type="submit" data-magnetico class="boton-principal cursor-pointer disabled:cursor-wait disabled:opacity-60">
+                <span data-texto-boton>Enviar mensaje</span>
+              </button>
+              <p id="form-estado" aria-live="polite" class="text-sm text-ceniza"></p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('formulario-contacto') as HTMLFormElement | null;
+  const aviso = document.getElementById('form-error');
+  const estado = document.getElementById('form-estado');
+
+  // Con JavaScript validamos nosotros (mensajes en español); sin él, valida el navegador
+  if (form) form.noValidate = true;
+
+  // Sin JavaScript, el servidor vuelve con ?error=1
+  if (new URLSearchParams(location.search).has('error') && aviso) aviso.hidden = false;
+
+  const mostrarError = (nombre: string, texto: string) => {
+    const p = form?.querySelector<HTMLElement>(`[data-error-de="${nombre}"]`);
+    const campo = form?.elements.namedItem(nombre) as HTMLElement | null;
+    if (p) {
+      p.textContent = texto;
+      p.hidden = !texto;
+    }
+    campo?.setAttribute('aria-invalid', texto ? 'true' : 'false');
+  };
+
+  const mensajes: Record<string, string> = {
+    nombre: 'Escribe tu nombre.',
+    email: 'Revisa el correo electrónico.',
+    telefono: 'Revisa el teléfono.',
+    asunto: 'Elige un asunto.',
+    mensaje: 'Cuéntanos un poco más (mínimo 10 caracteres).',
+    privacidad: 'Debes aceptar la política de privacidad.',
+  };
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (aviso) aviso.hidden = true;
+
+    let valido = true;
+    let primero: HTMLElement | null = null;
+    for (const nombre of Object.keys(mensajes)) {
+      const campo = form.elements.namedItem(nombre) as HTMLInputElement | null;
+      if (!campo) continue;
+      const ok = campo.checkValidity();
+      mostrarError(nombre, ok ? '' : mensajes[nombre]);
+      if (!ok && valido) {
+        valido = false;
+        primero = campo;
+      }
+    }
+    if (!valido) {
+      primero?.focus();
+      return;
+    }
+
+    const boton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const texto = boton.querySelector('[data-texto-boton]')!;
+    boton.disabled = true;
+    texto.textContent = 'Enviando…';
+    if (estado) estado.textContent = '';
+
+    try {
+      const respuesta = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+      });
+      const datos = await respuesta.json().catch(() => ({ ok: false }));
+      if (respuesta.ok && datos.ok) {
+        location.href = '/contacto/gracias';
+        return;
+      }
+      if (datos.errores) {
+        for (const [nombre, texto] of Object.entries(datos.errores)) mostrarError(nombre, String(texto));
+      }
+      if (estado) estado.textContent = datos.mensaje ?? '';
+      if (!datos.errores && aviso) aviso.hidden = false;
+    } catch {
+      if (aviso) aviso.hidden = false;
+    } finally {
+      boton.disabled = false;
+      texto.textContent = 'Enviar mensaje';
+    }
+  });
+</script>

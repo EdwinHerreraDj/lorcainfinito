@@ -1,0 +1,64 @@
+---
+import { Image } from 'astro:assets';
+import { actividades } from '../../data/inicio';
+import { obraPorSlug } from '../../data/obras';
+
+const romanos = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+const lista = actividades.lista.map((act) => ({ ...act, obra: obraPorSlug(act.obra) }));
+---
+
+<section data-actividades class="contenedor relative py-24 lg:py-40" aria-labelledby="actividades-titulo">
+  <div class="max-w-3xl">
+    <p data-anim="aparecer" class="rotulo">{actividades.antetitulo}</p>
+    <h2 id="actividades-titulo" data-anim="titulo" class="titulo-seccion mt-5">{actividades.titulo}</h2>
+    <p data-anim="aparecer" class="mt-6 text-base leading-relaxed text-ceniza sm:text-lg">{actividades.entradilla}</p>
+  </div>
+
+  <ul data-anim="escalonar" class="mt-14 border-b border-papel/10">
+    {
+      lista.map((act, i) => (
+        <li
+          data-actividad
+          class="group relative grid gap-3 border-t border-papel/10 py-8 md:grid-cols-12 md:items-baseline md:gap-8 lg:py-11"
+        >
+          <span
+            aria-hidden="true"
+            class="absolute inset-x-0 -top-px h-px origin-left scale-x-0 bg-granada transition-transform duration-700 ease-out group-hover:scale-x-100"
+          />
+          <span aria-hidden="true" class="font-display text-xl text-granada-claro italic md:col-span-1">
+            {romanos[i]}
+          </span>
+          <h3 class="font-display text-3xl leading-tight transition-transform duration-500 ease-out group-hover:translate-x-4 md:col-span-4 lg:text-5xl">
+            {act.titulo}
+          </h3>
+          <p class="text-base leading-relaxed text-ceniza transition-colors duration-500 group-hover:text-papel md:col-span-7 lg:text-lg">
+            {act.texto}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <!-- Obra que acompaña al cursor (solo con ratón) -->
+  <div
+    data-flotante
+    aria-hidden="true"
+    class="pointer-events-none fixed top-0 left-0 z-40 hidden h-72 w-52 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-sm opacity-0 shadow-2xl shadow-noche lg:block"
+    style="visibility: hidden"
+  >
+    {
+      lista.map(
+        (act) =>
+          act.obra?.vertical && (
+            <Image
+              data-flotante-imagen
+              src={act.obra.vertical}
+              alt=""
+              width={300}
+              class="absolute inset-0 size-full object-cover opacity-0"
+            />
+          ),
+      )
+    }
+  </div>
+</section>

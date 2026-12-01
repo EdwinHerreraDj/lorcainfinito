@@ -1,0 +1,35 @@
+---
+import { versos } from '../../data/inicio';
+---
+
+<section class="bg-papel text-noche" aria-labelledby="versos-titulo">
+  <div class="contenedor py-24 lg:py-32">
+    <div class="max-w-2xl">
+      <p data-anim="aparecer" class="rotulo text-granada!">{versos.antetitulo}</p>
+      <h2 id="versos-titulo" data-anim="titulo" class="titulo-seccion mt-5">{versos.titulo}</h2>
+    </div>
+
+    <div data-anim="escalonar" data-rotar="1" class="mt-14 gap-8 md:columns-2 lg:columns-3">
+      {
+        versos.lista.map((v) => (
+          <figure class="mb-8 break-inside-avoid border-l-2 border-granada bg-papel-oscuro/60 px-7 py-8 transition duration-500 hover:-translate-y-1 hover:bg-papel-oscuro hover:shadow-xl hover:shadow-noche/10">
+            <blockquote class="font-display text-2xl leading-snug italic">
+              <p>
+                {v.versos.map((linea, i) => (
+                  <>
+                    {linea}
+                    {i < v.versos.length - 1 && <br />}
+                  </>
+                ))}
+              </p>
+            </blockquote>
+            <figcaption class="mt-6 text-sm text-sepia">
+              {v.poema && <span class="font-semibold text-noche">{v.poema}. </span>}
+              <cite>{v.obra}</cite>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,37 @@
+---
+import { Picture } from 'astro:assets';
+import { asociacion } from '../../data/inicio';
+---
+
+<section class="contenedor pb-24 lg:pb-40" aria-labelledby="asociacion-titulo">
+  <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+    <figure class="lg:col-span-6">
+      <div data-anim="imagen" data-parallax="8" class="aspect-[3/2] overflow-hidden rounded-sm">
+        <Picture
+            pictureAttributes={{ class: 'block size-full' }}
+          src={asociacion.imagen}
+          alt={asociacion.imagenAlt}
+          formats={['avif', 'webp']}
+          widths={[480, 768, 1024, 1280]}
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          class="size-full object-cover"
+        />
+      </div>
+      <figcaption data-anim="aparecer" class="mt-4 text-xs tracking-wide text-ceniza">
+        <span class="font-display text-base text-papel italic">{asociacion.pieDeObra}</span> · Colección Lorca Infinito
+      </figcaption>
+    </figure>
+
+    <div class="lg:col-span-6">
+      <p data-anim="aparecer" class="rotulo">{asociacion.antetitulo}</p>
+      <h2 id="asociacion-titulo" data-anim="titulo" class="titulo-seccion mt-5">{asociacion.titulo}</h2>
+      <div data-anim="escalonar" class="mt-8 space-y-5 text-base leading-relaxed text-papel/80 sm:text-lg">
+        {asociacion.parrafos.map((p) => <p>{p}</p>)}
+      </div>
+      <a data-anim="aparecer" href={asociacion.accion.href} class="enlace-flecha mt-10">
+        {asociacion.accion.texto}
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>

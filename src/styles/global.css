@@ -1,0 +1,181 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+@import '@fontsource-variable/cormorant-garamond';
+@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+@import '@fontsource-variable/manrope';
+@import 'lenis/dist/lenis.css';
+
+@theme {
+  /* Paleta: la noche granadina, el papel de los manuscritos y el rojo de la pajarita del logo */
+  --color-noche: #0e0d0c;
+  --color-carbon: #171513;
+  --color-tinta: #2a2622;
+  --color-papel: #f4eee4;
+  --color-papel-oscuro: #e6ddcf;
+  --color-ceniza: #a8a095;
+  --color-sepia: #5c544b;
+  --color-granada: #c62828;
+  --color-granada-claro: #f0675c;
+
+  --font-display: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+
+  --tracking-rotulo: 0.24em;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  html:not(.lenis) {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-noche font-sans text-papel antialiased;
+    /* Ningún efecto puede provocar scroll horizontal en móvil */
+    overflow-x: clip;
+    font-feature-settings: 'ss01';
+  }
+
+  ::selection {
+    @apply bg-granada text-papel;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-granada-claro;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility boton {
+  @apply inline-flex items-center justify-center gap-3 rounded-full px-7 py-3.5 text-sm font-semibold tracking-wide transition-colors duration-300;
+}
+
+@layer components {
+  .contenedor {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+  }
+
+  /* Rótulo pequeño en versalitas que encabeza cada sección */
+  .rotulo {
+    @apply inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-rotulo text-granada-claro;
+  }
+  .rotulo::before {
+    content: '';
+    @apply h-px w-8 bg-current;
+  }
+
+  .titulo-seccion {
+    @apply font-display text-4xl leading-[1.05] font-medium text-balance sm:text-5xl lg:text-6xl;
+  }
+
+  .boton-principal {
+    @apply boton bg-granada text-papel hover:bg-papel hover:text-noche;
+  }
+  .boton-secundario {
+    @apply boton border border-papel/30 text-papel hover:border-papel hover:bg-papel hover:text-noche;
+  }
+  .boton-oscuro {
+    @apply boton bg-noche text-papel hover:bg-granada;
+  }
+
+  .enlace-flecha {
+    @apply inline-flex items-center gap-2 border-b border-current pb-1 text-sm font-semibold tracking-wide transition-colors hover:text-granada-claro;
+  }
+}
+
+/* ───────────── Animaciones (ver src/scripts/animaciones.ts) ───────────── */
+
+/* Mientras carga el JavaScript se ocultan los elementos que van a animarse.
+   Si el script no llega en 4 s, el layout los muestra igualmente. */
+html.anim:not(.anim-listo) :is([data-anim], [data-hero-letras], [data-hero-sub], [data-hero-resto]) {
+  opacity: 0;
+}
+
+/* Telón de entrada */
+#telon {
+  display: none;
+}
+html.anim:not(.sin-anim) #telon {
+  display: block;
+}
+
+/* Cursor que acompaña al ratón (solo con ratón y movimiento permitido) */
+#cursor {
+  @apply pointer-events-none fixed top-0 left-0 z-[95] hidden;
+  visibility: hidden;
+  opacity: 0;
+}
+html.con-cursor #cursor {
+  display: block;
+}
+.cursor-circulo {
+  @apply absolute top-0 left-0 flex size-3 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-papel text-center text-[0.7rem] leading-tight font-semibold tracking-wide text-papel;
+  mix-blend-mode: difference;
+  transition:
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s,
+    border-color 0.35s;
+}
+.cursor-texto {
+  @apply scale-50 opacity-0 transition duration-300;
+}
+#cursor[data-estado='enlace'] .cursor-circulo {
+  @apply size-14 border border-papel bg-transparent;
+}
+#cursor[data-estado='texto'] .cursor-circulo {
+  @apply size-24 bg-granada;
+  mix-blend-mode: normal;
+}
+#cursor[data-estado='texto'] .cursor-texto {
+  @apply scale-100 opacity-100;
+}
+
+/* Grano de papel sobre toda la web */
+body::after {
+  content: '';
+  @apply pointer-events-none fixed inset-0 z-[90];
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Cronología: el año se enciende al llegar */
+html.anim:not(.sin-anim) [data-hito] .hito-anio {
+  color: rgb(244 238 228 / 0.18);
+  transition: color 0.6s;
+}
+html.anim [data-hito].activo .hito-anio {
+  @apply text-granada-claro;
+}
+
+/* Sin barra de desplazamiento en la galería horizontal táctil */
+.sin-barra {
+  scrollbar-width: none;
+}
+.sin-barra::-webkit-scrollbar {
+  display: none;
+}
+
+/* Insignia giratoria del hero */
+.girar {
+  animation: girar 18s linear infinite;
+}
+@keyframes girar {
+  to {
+    transform: rotate(1turn);
+  }
+}

@@ -1,0 +1,58 @@
+---
+import { llamada } from '../../data/inicio';
+import { site, direccionCompleta, whatsappHref } from '../../config/site';
+---
+
+<section class="relative overflow-hidden bg-granada" aria-labelledby="llamada-titulo">
+  <svg
+    viewBox="0 0 200 100"
+    aria-hidden="true"
+    class="pointer-events-none absolute top-1/2 -right-[10%] w-[90%] -translate-y-1/2 opacity-25 lg:-right-[4%] lg:w-[55%]"
+    fill="none"
+  >
+    <path
+      data-infinito
+      d="M100 50C130 8 188 8 188 50S130 92 100 50 12 8 12 50 70 92 100 50Z"
+      stroke="#0e0d0c"
+      stroke-width="3"
+      stroke-linecap="round"></path>
+  </svg>
+
+  <div class="contenedor relative grid gap-10 py-24 lg:grid-cols-12 lg:items-end lg:py-36">
+    <div class="lg:col-span-7">
+      <h2
+        id="llamada-titulo"
+        data-anim="titulo"
+        class="font-display text-5xl leading-[1.02] font-medium text-balance sm:text-6xl lg:text-8xl"
+      >
+        {llamada.titulo}
+      </h2>
+      <p data-anim="aparecer" class="mt-6 max-w-xl text-base leading-relaxed text-papel sm:text-lg">
+        {llamada.texto}
+      </p>
+    </div>
+
+    <div data-anim="aparecer" class="lg:col-span-5">
+      <div class="flex flex-wrap gap-3">
+        <a href="/contacto" data-magnetico class="boton bg-noche text-papel hover:bg-papel hover:text-noche">Escríbenos</a>
+        <a
+          href={whatsappHref()}
+          target="_blank"
+          rel="noopener"
+          data-magnetico
+          class="boton border border-papel/50 text-papel hover:bg-papel hover:text-noche"
+        >
+          WhatsApp
+        </a>
+        <a
+          href={`tel:${site.contacto.telefonoHref}`}
+          data-magnetico
+          class="boton border border-papel/50 text-papel hover:bg-papel hover:text-noche"
+        >
+          Llamar
+        </a>
+      </div>
+      <p class="mt-6 text-sm text-papel">{direccionCompleta}</p>
+    </div>
+  </div>
+</section>

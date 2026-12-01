@@ -1,0 +1,62 @@
+---
+import PaginaLegal from '../components/PaginaLegal.astro';
+import { site } from '../config/site';
+---
+
+<PaginaLegal
+  titulo="Política de cookies"
+  descripcion="La web de Lorca Infinito no utiliza cookies de análisis, publicidad ni de terceros. Te explicamos qué almacenamiento técnico usa."
+  ruta="/cookies"
+  actualizado="30 de noviembre de 2026"
+>
+  <h2>¿Usamos cookies?</h2>
+  <p>
+    <strong>No utilizamos cookies de análisis, publicidad ni de redes sociales</strong>, ni incrustamos contenidos de
+    terceros que las instalen. Por eso no verás ningún aviso de cookies al entrar en la web.
+  </p>
+  <p>
+    Las tipografías y las imágenes se sirven desde nuestro propio servidor, sin conectar con servicios externos.
+  </p>
+
+  <h2>Almacenamiento técnico</h2>
+  <p>Para que la web funcione correctamente usamos dos elementos estrictamente técnicos, exentos de consentimiento:</p>
+  <div class="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+  <table class="min-w-[36rem]">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Tipo</th>
+        <th>Finalidad</th>
+        <th>Duración</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>telon-visto</code></td>
+        <td>Almacenamiento de sesión del navegador</td>
+        <td>Recordar que ya has visto la animación de entrada para mostrarte una versión más breve.</td>
+        <td>Hasta cerrar la pestaña</td>
+      </tr>
+      <tr>
+        <td><code>PHPSESSID</code></td>
+        <td>Cookie técnica</td>
+        <td>Solo se crea al enviar el formulario de contacto, para evitar envíos masivos.</td>
+        <td>Hasta cerrar el navegador</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Enlaces externos</h2>
+  <p>
+    Algunos enlaces llevan a servicios de terceros, como WhatsApp, Google Maps o las redes sociales para compartir
+    artículos. Si los usas, esos servicios aplicarán sus propias políticas de cookies.
+  </p>
+
+  <h2>Cómo gestionar el almacenamiento</h2>
+  <p>
+    Puedes borrar las cookies y el almacenamiento del navegador desde su configuración en cualquier momento. Si en el
+    futuro incorporamos herramientas que requieran tu consentimiento, lo pediremos antes de activarlas y actualizaremos
+    esta política. Para cualquier duda, escríbenos a <a href={`mailto:${site.contacto.email}`}>{site.contacto.email}</a>.
+  </p>
+</PaginaLegal>

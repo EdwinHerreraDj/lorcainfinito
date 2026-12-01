@@ -1,0 +1,74 @@
+---
+import { Picture } from 'astro:assets';
+import { exposicion } from '../../data/inicio';
+---
+
+<section class="relative overflow-hidden bg-papel text-noche" aria-labelledby="exposicion-titulo">
+  <span
+    data-deriva="25"
+    aria-hidden="true"
+    class="pointer-events-none absolute -top-10 -left-6 font-display text-[16rem] leading-none whitespace-nowrap text-noche/4 italic select-none lg:text-[24rem]"
+    >Albaicín</span
+  >
+  <div class="contenedor relative grid items-center gap-12 py-24 lg:grid-cols-12 lg:gap-16 lg:py-36">
+    <div class="lg:col-span-7 lg:pr-8">
+      <p data-anim="aparecer" class="rotulo text-granada!">{exposicion.antetitulo}</p>
+      <h2 id="exposicion-titulo" data-anim="titulo" class="titulo-seccion mt-5">{exposicion.titulo}</h2>
+      <div data-anim="escalonar" class="mt-8 space-y-5 text-base leading-relaxed text-noche/80 sm:text-lg">
+        {exposicion.parrafos.map((p) => <p>{p}</p>)}
+      </div>
+
+      <ul data-anim="escalonar" class="mt-10 divide-y divide-noche/15 border-y border-noche/15">
+        {
+          exposicion.puntos.map((punto) => (
+            <li class="group flex items-baseline gap-4 py-4 text-base">
+              <span
+                aria-hidden="true"
+                class="font-display text-xl text-granada transition-transform duration-500 group-hover:rotate-180"
+              >
+                ∞
+              </span>
+              <span class="transition-transform duration-500 group-hover:translate-x-2">{punto}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div data-anim="aparecer" class="mt-10 flex flex-wrap gap-4">
+        {
+          exposicion.acciones.map((a) => (
+            <a
+              href={a.href}
+              data-magnetico
+              class={
+                a.principal
+                  ? 'boton-oscuro'
+                  : 'boton border border-noche/30 text-noche hover:border-noche hover:bg-noche hover:text-papel'
+              }
+            >
+              {a.texto}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <figure class="lg:col-span-5">
+      <div
+        data-anim="imagen"
+        data-parallax="10"
+        class="aspect-[4/5] overflow-hidden rounded-sm shadow-2xl shadow-noche/30"
+      >
+        <Picture
+            pictureAttributes={{ class: 'block size-full' }}
+          src={exposicion.imagen}
+          alt={exposicion.imagenAlt}
+          formats={['avif', 'webp']}
+          widths={[480, 768, 1024]}
+          sizes="(min-width: 1024px) 40vw, 100vw"
+          class="size-full object-cover"
+        />
+      </div>
+    </figure>
+  </div>
+</section>

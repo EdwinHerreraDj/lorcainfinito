@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CabeceraPagina from '../../components/CabeceraPagina.astro';
+import Llamada from '../../components/inicio/Llamada.astro';
+import { articulosPublicados, fechaLarga, minutosLectura } from '../../lib/lorquiario';
+import { migasJsonLd, organizacionRef, urlAbsoluta, type Miga } from '../../lib/jsonld';
+
+const articulos = await articulosPublicados();
+const [destacado, ...resto] = articulos;
+const migas: Miga[] = [{ texto: 'Inicio', href: '/' }, { texto: 'Lorquiario', href: '/lorquiario' }];
+
+const jsonLd = [
+  {
+    '@type': 'Blog',
+    name: 'Lorquiario · Lorca Infinito',
+    url: urlAbsoluta('/lorquiario'),
+    inLanguage: 'es-ES',
+    publisher: organizacionRef,
+    blogPost: articulos.map((a) => ({
+      '@type': 'BlogPosting',
+      headline: a.data.titulo,
+      url: urlAbsoluta(`/lorquiario/${a.id}`),
+      datePublished: a.data.fecha.toISOString(),
+    })),
+  },
+  migasJsonLd(migas, '/lorquiario'),
+];
+---
+
+<BaseLayout
+  title="Lorquiario: artículos sobre Federico García Lorca | Lorca Infinito"
+  description="Artículos, ensayos y rutas sobre Federico García Lorca: su poesía, su teatro, el duende y la Granada lorquiana. El Lorquiario de Lorca Infinito."
+  jsonLd={jsonLd}
+>
+  <CabeceraPagina
+    migas={migas}
+    rotulo="Artículos y prensa"
+    entradilla="El cuaderno de Lorca Infinito: ensayos, claves de lectura, rutas por la Granada lorquiana y noticias de la asociación."
+    fantasma="Lorquiario"
+  >
+    El <em class="text-granada-claro">Lorquiario</em>
+  </CabeceraPagina>
+
+  {
+    destacado && (
+      <section class="contenedor pb-16 lg:pb-24" aria-label="Artículo destacado">
+        <a href={`/lorquiario/${destacado.id}`} class="group grid items-center gap-8 lg:grid-cols-12 lg:gap-14" data-cursor="Leer">
+          <div data-anim="imagen" class="aspect-[3/2] overflow-hidden rounded-sm lg:col-span-7">
+            <Image
+              src={destacado.data.imagen}
+              alt={destacado.data.imagenAlt}
+              widths={[480, 768, 1024, 1280]}
+              sizes="(min-width: 1024px) 58vw, 100vw"
+              loading="eager"
+              class="size-full object-cover transition duration-700 ease-out group-hover:scale-[1.03]"
+            />
+          </div>
+          <div class="lg:col-span-5">
+            <p data-anim="aparecer" class="text-xs font-semibold tracking-rotulo text-granada-claro uppercase">
+              {destacado.data.categoria} · {minutosLectura(destacado.body)} min de lectura
+            </p>
+            <h2 data-anim="titulo" class="mt-5 font-display text-4xl leading-[1.05] text-balance transition-colors group-hover:text-granada-claro sm:text-5xl">
+              {destacado.data.titulo}
+            </h2>
+            <p data-anim="aparecer" class="mt-6 text-base leading-relaxed text-ceniza sm:text-lg">{destacado.data.descripcion}</p>
+            <p data-anim="aparecer" class="mt-6 flex items-center justify-between gap-4 text-sm text-ceniza">
+              <time datetime={destacado.data.fecha.toISOString()}>{fechaLarga(destacado.data.fecha)}</time>
+              <span class="enlace-flecha text-papel">
+                Leer artículo <span aria-hidden="true">→</span>
+              </span>
+            </p>
+          </div>
+        </a>
+      </section>
+    )
+  }
+
+  {
+    resto.length > 0 && (
+      <section class="border-t border-papel/10" aria-labelledby="mas-articulos">
+        <div class="contenedor py-16 lg:py-24">
+          <h2 id="mas-articulos" data-anim="titulo" class="font-display text-4xl sm:text-5xl">
+            Más del Lorquiario
+          </h2>
+          <ul data-anim="escalonar" class="mt-12 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+            {resto.map((a) => (
+              <li>
+                <a href={`/lorquiario/${a.id}`} class="group block" data-cursor="Leer">
+                  <div class="aspect-[3/2] overflow-hidden rounded-sm bg-carbon">
+                    <Image
+                      src={a.data.imagen}
+                      alt={a.data.imagenAlt}
+                      widths={[400, 640, 900]}
+                      sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 100vw"
+                      class="size-full object-cover transition duration-700 ease-out group-hover:scale-105"
+                    />
+                  </div>
+                  <p class="mt-5 text-xs font-semibold tracking-rotulo text-granada-claro uppercase">
+                    {a.data.categoria} · {minutosLectura(a.body)} min
+                  </p>
+                  <h3 class="mt-3 font-display text-3xl leading-tight transition-colors group-hover:text-granada-claro">
+                    {a.data.titulo}
+                  </h3>
+                  <p class="mt-3 text-sm leading-relaxed text-ceniza">{a.data.descripcion}</p>
+                  <time class="mt-4 block text-xs text-ceniza" datetime={a.data.fecha.toISOString()}>
+                    {fechaLarga(a.data.fecha)}
+                  </time>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <Llamada />
+</BaseLayout>
