@@ -1,3 +1,13 @@
+<?php
+$apiUrl = "http://127.0.0.1:8000/api/articulos/";
+$response = file_get_contents($apiUrl);
+$articulos = json_decode($response, true);
+
+// Filtrar solo los publicados (si Laravel no lo hace)
+$articulos = array_filter($articulos, fn($a) => $a['publicado']);
+?>
+
+
 <!DOCTYPE html>
 
 <html lang="es">
@@ -80,18 +90,12 @@
 			****************************************** -->
 		<div id="scroll-container">
 
-			<!-- ===================
-				///// Begin header /////
-				========================
-				* Use class "tt-header-fixed" to set header to fixed position.
-				-->
+
 			<div id="menu"></div>
 			<!-- End header -->
 
 
-			<!-- *************************************
-				*********** Begin content wrap *********** 
-				************************************** -->
+
 			<div id="content-wrap">
 
 
@@ -121,8 +125,7 @@
 
 					</div> <!-- /.page-header-inner -->
 
-					<!-- Begin scroll down circle (you can change "data-offset" to set scroll top offset) 
-						============================== -->
+
 					<a href="#page-content" class="scroll-down-circle" data-offset="30">
 						<div class="sdc-inner ph-appear">
 							<div class="sdc-icon"><i class="fas fa-chevron-down"></i></div>
@@ -154,17 +157,11 @@
 				<!-- End page header -->
 
 
-				<!-- *************************************
-					*********** Begin page content *********** 
-					************************************** -->
+
 				<div id="page-content">
 
 
-					<!-- =======================
-						///// Begin tt-section /////
-						============================ 
-						* You can use padding classes if needed. For example "padding-top-xlg-150", "padding-bottom-xlg-150", "no-padding-top", "no-padding-bottom", etc. Note that each situation may be different and each section may need different classes according to your needs. More info about helper classes can be found in the file "helper.css".
-						-->
+
 					<div class="tt-section">
 						<div class="tt-section-inner tt-wrap">
 
@@ -183,91 +180,52 @@
 
 										<!-- Begin blog list item 
 											========================== -->
-										<article class="blog-list-item">
-
-											<!-- Begin blog list item image -->
-											<a href="articulo-one.html" class="bli-image-wrap"
-												data-cursor="Leer<br>Articulo">
-												<figure class="bli-image">
-													<img src="assets/img/low-qlt-thumb.jpg"
-														data-src="assets/img/portfolio/articulos/articulo-1.jpg"
-														class="tt-lazy anim-zoomin" alt="Image">
-												</figure>
-											</a>
-											<!-- End blog list item image -->
-
-											<!-- Begin blog list item info -->
-											<div class="bli-info">
-												<div class="bli-categories">
-													Arte y Literatura
-												</div>
-												<h2 class="bli-title">
-													<a href="articulo-one.html">El Universo de Federico
-														García Lorca: Pasión, Palabra y Vida</a>
-												</h2>
-												<div class="bli-meta">
-													<span class="published">Enero 6, 2025</span>
-													<span class="posted-by">- por <a href="articulo-one.html"
-															title="Ver todos los artículos de Lorca Infinito">Lorca
-															Infinito</a></span>
-												</div>
-												<div class="bli-desc"> <!-- 3 lines is optimal! -->
-													Explorar la obra de Federico García Lorca es adentrarse en un
-													universo poético que entrelaza la pasión de sus raíces andaluzas con
-													la universalidad de sus temas. Su legado sigue siendo una fuente
-													inagotable de inspiración...
-												</div>
-												<div class="bli-read-more tt-btn tt-btn-link">
-													<a href="articulo-one.html" data-hover="Leer Más">Leer
-														Más</a>
-												</div>
-											</div>
-											<!-- End blog list item info -->
-
-										</article>
-										<!-- End blog list item -->
 
 
-										<!-- Begin blog list item 
-											========================== -->
-										<article class="blog-list-item">
 
-											<!-- Begin blog list item image -->
-											<a href="articulo-one.html" class="bli-image-wrap"
-												data-cursor="Leer<br>Articulo">
-												<figure class="bli-image">
-													<img src="assets/img/low-qlt-thumb.jpg"
-														data-src="assets/img/portfolio/articulos/articulo-2.jpg"
-														class="tt-lazy anim-zoomin" alt="Image">
-												</figure>
-											</a>
-											<!-- End blog list item image -->
 
-											<!-- Begin blog list item info -->
-											<div class="bli-info">
-												<div class="bli-categories">
-													Cultura y Tradición
-													<!-- <a href="blog-archive.html">Uncategorized</a> -->
-												</div>
-												<h2 class="bli-title">
-													<a href="articulo-one.html">Romancero Gitano: La Voz de un Pueblo en Verso</a>
-												</h2>
-												<div class="bli-meta"> 
-													<span class="published">Enero 6, 2025</span>
-													<span class="posted-by">- por Lorca Infinito</span>
-												</div>
-												<div class="bli-desc"> <!-- 3 lines is optimal! -->
-													En el *Romancero Gitano*, Lorca capturó la esencia del pueblo gitano, su lucha, sus alegrías y sus tragedias, convirtiendo cada poema en un retrato vívido de la identidad andaluza. Una obra imprescindible para entender su genio creativo...
-												</div>
-												<div class="bli-read-more tt-btn tt-btn-link">
-													<a href="articulo-one.html" data-hover="Leer Más">Leer Más</a>
-												</div>
-											</div>
-											
-											<!-- End blog list item info -->
+										<?php foreach ($articulos as $articulo): ?>
+											<?php
+											$imagen = "http://127.0.0.1:8000/storage/" . $articulo['imagen_url'];
+											$fecha = date('F j, Y', strtotime($articulo['created_at'])); // Ej: Enero 6, 2025
+											$descripcion = mb_strimwidth(strip_tags($articulo['descripcion']), 0, 200, '...');
+											$titulo = htmlspecialchars($articulo['titulo']);
+											$alt = htmlspecialchars($articulo['alt']);
+											?>
 
-										</article>
-										<!-- End blog list item -->
+											<article class="blog-list-item">
+												<!-- Imagen del artículo -->
+												<a href="articulo.php?id=<?= $articulo['id'] ?>" class="bli-image-wrap" data-cursor="Leer<br>Artículo">
+													<figure class="bli-image">
+														<img src="assets/img/low-qlt-thumb.jpg"
+															data-src="<?= $imagen ?>"
+															class="tt-lazy anim-zoomin"
+															alt="<?= $alt ?>">
+													</figure>
+												</a>
+
+												<!-- Info del artículo -->
+												<div class="bli-info">
+													<div class="bli-categories">
+														Arte y Literatura
+													</div>
+													<h2 class="bli-title">
+														<a href="articulo.php?id=<?= $articulo['id'] ?>"><?= $titulo ?></a>
+													</h2>
+													<div class="bli-meta">
+														<span class="published"><?= $fecha ?></span>
+														<span class="posted-by">- por <a href="#" title="Autor no disponible">Lorca infinito</a></span>
+													</div>
+													<div class="bli-desc">
+														<?= htmlspecialchars($descripcion) ?>
+													</div>
+													<div class="bli-read-more tt-btn tt-btn-link">
+														<a href="articulo.php?id=<?= $articulo['id'] ?>" data-hover="Leer Más">Leer Más</a>
+													</div>
+												</div>
+											</article>
+										<?php endforeach; ?>
+
 
 									</div>
 									<!-- End blog list -->
@@ -278,119 +236,25 @@
 								<div class="tt-col-lg-4">
 									<h3>Prensa</h3>
 									<hr>
-									<!-- Begin sidebar widget -->
-									<div class="sidebar-widget sidebar-post-list">
-										<!-- Can be "Recent Posts" or "Popular Posts" etc. -->
-										<h3 class="sidebar-heading">Popular Posts</h3>
-										<ul class="list-unstyled">
-											<li>
-												<div class="sidebar-post-data">
-													<h5 class="sidebar-post-title"><a
-															href="blog-post-classic-sidebar.html">Why Some People Almost
-															Always Save Money With This Method</a></h5>
-													<!-- <span class="sidebar-post-author">By: <a href="">John Doe</a></span> -->
-													<span class="sidebar-post-date">May 14, 2021</span>
-												</div>
-											</li>
-											<li>
-												<div class="sidebar-post-data">
-													<h5 class="sidebar-post-title"><a
-															href="blog-post-classic-sidebar.html">Want to Step Up Your
-															Skills? You Need to Read This First</a></h5>
-													<!-- <span class="sidebar-post-author">By: <a href="">John Doe</a></span> -->
-													<span class="sidebar-post-date">May 12, 2021</span>
-												</div>
-											</li>
-											<li>
-												<div class="sidebar-post-data">
-													<h5 class="sidebar-post-title"><a
-															href="blog-post-classic-sidebar.html">Secrets to Getting
-															Your Project to Complete Quickly and Efficiently</a></h5>
-													<!-- <span class="sidebar-post-author">By: <a href="">Henry Harrison</a></span> -->
-													<span class="sidebar-post-date">May 17, 2021</span>
-												</div>
-											</li>
-											<li>
-												<div class="sidebar-post-data">
-													<h5 class="sidebar-post-title"><a
-															href="blog-post-classic-sidebar.html">How to Win Friends and
-															Influence People?</a></h5>
-													<!-- <span class="sidebar-post-author">By: <a href="">Henry Harrison</a></span> -->
-													<span class="sidebar-post-date">May 21, 2021</span>
-												</div>
-											</li>
-										</ul>
-									</div>
-									<!-- End sidebar widget -->
 
-									<!-- Begin sidebar widget -->
-									<div class="sidebar-widget sidebar-comments-list">
-										<h3 class="sidebar-heading">Recent Comments</h3>
-										<ul class="list-unstyled">
-											<li class="sidebar-comment">
-												<div class="sidebar-comment-meta">
-													<div class="sidebar-comment-data">
-														<span class="sidebar-comment-author"><a href="">John
-																Doe</a></span>
-														<span class="sidebar-comment-date">May 14, 2021</span>
-													</div>
-												</div>
-												<div class="sidebar-comment-text">
-													<a href="">Aliquet praesent tempor ac dolor aliquet. Risus mi vitae
-														hendrerit orci vitae amet lacus tertis ...</a>
-												</div>
-											</li>
-
-											<li class="sidebar-comment">
-												<div class="sidebar-comment-meta">
-													<div class="sidebar-comment-data">
-														<span class="sidebar-comment-author"><a href="">David
-																Bradley</a></span>
-														<span class="sidebar-comment-date">May 14, 2021</span>
-													</div>
-												</div>
-												<div class="sidebar-comment-text">
-													<a href="">Laculis molestie rhoncus. Amet maecenas ut orci id dui.
-														Et dui morbi. Non mauris nautis trettis ...</a>
-												</div>
-											</li>
-
-											<li class="sidebar-comment">
-												<div class="sidebar-comment-meta">
-													<div class="sidebar-comment-data">
-														<span class="sidebar-comment-author"><a href="">Kate
-																Dixon</a></span>
-														<span class="sidebar-comment-date">May 14, 2021</span>
-													</div>
-												</div>
-												<div class="sidebar-comment-text">
-													<a href="">Feugiat fringilla sequi. Anunc adipiscing nisl lorem
-														morbi tincidunt gravida vistrim nocktac fitset ...</a>
-												</div>
-											</li>
-										</ul>
-									</div>
-									<!-- End sidebar widget -->
 
 									<!-- Begin sidebar widget -->
 									<div class="sidebar-widget sidebar-tags">
 										<h3 class="sidebar-heading">Tags</h3>
 										<div class="sidebar-tags-list">
 											<ul>
-												<li><a href="#">#portfolio</a></li>
-												<li><a href="#">#multipurpose</a></li>
-												<li><a href="#">#minimal</a></li>
-												<li><a href="#">#agency</a></li>
-												<li><a href="#">#creatives</a></li>
-												<li><a href="#">#freelancers</a></li>
-												<li><a href="#">#design</a></li>
-												<li><a href="#">#bootstrap</a></li>
-												<li><a href="#">#responsive</a></li>
-												<li><a href="#">#simple</a></li>
-												<li><a href="#">#creative</a></li>
-												<li><a href="#">#blog</a></li>
-												<li><a href="#">#wordpress</a></li>
-												<li><a href="#">#black &amp; white</a></li>
+												<li><a href="#">#FedericoGarcíaLorca</a></li>
+												<li><a href="#">#Lorca</a></li>
+												<li><a href="#">#PoesíaLorca</a></li>
+												<li><a href="#">#TeatroLorca</a></li>
+												<li><a href="#">#GeneraciónDel27</a></li>
+												<li><a href="#">#BodasDeSangre</a></li>
+												<li><a href="#">#LaCasaDeBernardaAlba</a></li>
+												<li><a href="#">#RomanceroGitano</a></li>
+												<li><a href="#">#LorcaVive</a></li>
+												<li><a href="#">#ArteYLiteratura</a></li>
+												<li><a href="#">#LorcaEnGranada</a></li>
+
 											</ul>
 										</div> <!-- /.sidebar-tags-list -->
 									</div>
@@ -417,7 +281,7 @@
 
 
 
-					</div> <!-- /.tt-section-inner -->
+					</div>
 				</div>
 				<!-- End tt-section -->
 

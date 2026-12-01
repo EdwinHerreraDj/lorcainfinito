@@ -203,7 +203,7 @@ if (menu) {
 												==================================== -->
 											<li class="tt-ol-submenu-wrap">
 												<div class="tt-ol-submenu-trigger">
-													<a href="blog.html">Lorquiario</a>
+													<a href="blog.php">Lorquiario</a>
 
 													
 													<!-- <div class="tt-ol-submenu-caret-wrap">

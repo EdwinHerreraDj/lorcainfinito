@@ -2092,7 +2092,7 @@ table.shop-cart-totals-table td {
 }
 
 table.shop-cart-totals-table th, 
-table.shop-cart-totals-table td,  {
+table.shop-cart-totals-table td  {
 	padding: 8px 5px;
 	font-size: 16px;
 	vertical-align: middle;

@@ -1,3 +1,33 @@
+<?php
+// Verificar que hay un ID
+$id = isset($_GET['id']) ? intval($_GET['id']) : 0;
+
+if ($id <= 0) {
+    header("Location: /404.html");
+    exit;
+}
+
+// Consumir el artículo desde la API Laravel
+$apiUrl = "http://127.0.0.1:8000/api/articulos/" . $id;
+$response = file_get_contents($apiUrl);
+$articulo = json_decode($response, true);
+
+// Validar existencia
+if (!$articulo || isset($articulo['error'])) {
+    echo "Artículo no encontrado.";
+    exit;
+}
+
+// Datos útiles
+$titulo = htmlspecialchars($articulo['titulo']);
+$fecha = date('d/m/Y', strtotime($articulo['created_at']));
+$contenido = $articulo['contenido']; 
+$imagen = "http://127.0.0.1:8000/storage/" . $articulo['imagen_url'];
+$alt = htmlspecialchars($articulo['alt']);
+?>
+
+
+
 <!DOCTYPE html>
 
 <html lang="es">
@@ -96,7 +126,7 @@
 							============================= -->
 							<div class="ph-image">
 								<div class="ph-image-inner">
-									<img src="assets/img/portfolio/articulos/articulo-1.jpg" alt="Image">
+									<img src="<?= $imagen ?>" alt="Image">
 								</div>
 							</div>
 							<!-- End page header image -->
@@ -111,10 +141,10 @@
 									<!-- <a href="blog-archive.html" class="ph-category">Uncategorized</a> -->
 								</div> <!-- /.ph-categories -->
 
-								<h2 class="ph-caption-title ph-appear">El Universo de Federico García Lorca: Pasión, Palabra y Vida</h2> <!-- You can use <br class="hide-from-lg"> to break a text line if needed -->
+								<h2 class="ph-caption-title ph-appear"><?= $titulo ?></h2> <!-- You can use <br class="hide-from-lg"> to break a text line if needed -->
 
 								<div class="ph-meta ph-appear">
-									<span class="ph-meta-published">Enero 6, 2025 </span>
+									<span class="ph-meta-published"><?= $fecha ?> </span>
 									<span class="ph-meta-posted-by">| Lorca Infinito</span>
 								</div> <!-- /.ph-meta -->
 							</div> 
@@ -206,33 +236,20 @@
 											<!-- Begin blog post content -->
 											<div class="tt-blog-post-content">
 						
-												<h3>El Universo de Federico García Lorca: Pasión, Palabra y Vida</h3>
+												<h3><?= $titulo ?></h3>
 						
-												<p>Federico García Lorca no solo fue uno de los más grandes poetas y dramaturgos del siglo XX, sino también un símbolo de creatividad y pasión en la literatura española. Su obra ha trascendido fronteras, convirtiéndose en un legado que sigue inspirando a generaciones. Desde los paisajes andaluces hasta los escenarios universales, Lorca supo retratar con maestría las emociones humanas más profundas.</p>
-						
-												<p>En su poesía, como el célebre *Romancero Gitano*, Lorca exploró la identidad y las tradiciones del pueblo andaluz, combinando imágenes vívidas con una musicalidad única. Este libro es un claro ejemplo de su capacidad para entrelazar lo local y lo universal, hablando tanto de la lucha como de la celebración de la vida.</p>
+												<?= $contenido ?>
 						
 												<!-- Begin post image -->
 												<figure class="tt-blog-post-image">
-													<a href="assets/img/portfolio/articulos/articulo-1.jpg" class="tt-bpi-link lg-trigger" data-exthumbnail="assets/img/portfolio/articulos/articulo-1.jpg" data-cursor="Visualizar">
-														<img class="tt-lazy" src="assets/img/low-qlt-thumb.jpg" data-src="assets/img/portfolio/articulos/articulo-1.jpg" alt="image">
+													<a href="<?= $imagen ?>" class="tt-bpi-link lg-trigger" data-exthumbnail="<?= $imagen ?>" data-cursor="Visualizar">
+														<img class="tt-lazy" src="assets/img/low-qlt-thumb.jpg" data-src="<?= $imagen ?>" alt="image">
 													</a>
 													<figcaption class="tt-bpi-caption">
-														Ilustración  By Esther
+														Ilustración  By Lorca Infinito
 													</figcaption>
 												</figure>
 												<!-- End post image -->
-						
-												<p>Por otro lado, sus obras teatrales como *Bodas de Sangre* y *La Casa de Bernarda Alba* muestran su habilidad para capturar las tensiones sociales, la opresión y las complejidades de las relaciones humanas. Estas piezas siguen siendo representadas en todo el mundo, destacando su relevancia en temas de género, tradición y libertad personal.</p>
-						
-												<blockquote class="open-quote">
-													"El teatro es poesía que se levanta del libro y se hace humana. Y al hacerse, habla y grita, llora y se desespera."
-													<footer>Federico García Lorca</footer>
-												</blockquote>
-						
-												<p>El impacto de Lorca no se limita a su obra escrita. Su vida, marcada por su trágico asesinato durante la Guerra Civil Española, lo convirtió en un símbolo de resistencia y libertad creativa. Hoy, su legado sigue vivo en proyectos como *Lorca Infinito*, que buscan mantener su espíritu y acercar su obra a nuevas generaciones.</p>
-						
-												<p>Explorar a Lorca es descubrir un universo lleno de color, emoción y profundidad. En cada palabra y cada verso, se encuentra el reflejo de un alma única que transformó la literatura y el teatro en un canto eterno a la vida.</p>
 						
 											</div>
 											<!-- End blog post content -->
@@ -267,141 +284,48 @@
 						
 									</div> <!-- /.col (Content column) -->
 						
-									<!-- Sidebar column -->
-									<div class="tt-col-lg-4">
-										<h3>Prensa</h3>
-										<hr>
-										<!-- Begin sidebar widget -->
-										<div class="sidebar-widget sidebar-post-list">
-											<!-- Can be "Recent Posts" or "Popular Posts" etc. -->
-											<h3 class="sidebar-heading">Popular Posts</h3>
-											<ul class="list-unstyled">
-												<li>
-													<div class="sidebar-post-data">
-														<h5 class="sidebar-post-title"><a
-																href="blog-post-classic-sidebar.html">Why Some People Almost
-																Always Save Money With This Method</a></h5>
-														<!-- <span class="sidebar-post-author">By: <a href="">John Doe</a></span> -->
-														<span class="sidebar-post-date">May 14, 2021</span>
-													</div>
-												</li>
-												<li>
-													<div class="sidebar-post-data">
-														<h5 class="sidebar-post-title"><a
-																href="blog-post-classic-sidebar.html">Want to Step Up Your
-																Skills? You Need to Read This First</a></h5>
-														<!-- <span class="sidebar-post-author">By: <a href="">John Doe</a></span> -->
-														<span class="sidebar-post-date">May 12, 2021</span>
-													</div>
-												</li>
-												<li>
-													<div class="sidebar-post-data">
-														<h5 class="sidebar-post-title"><a
-																href="blog-post-classic-sidebar.html">Secrets to Getting
-																Your Project to Complete Quickly and Efficiently</a></h5>
-														<!-- <span class="sidebar-post-author">By: <a href="">Henry Harrison</a></span> -->
-														<span class="sidebar-post-date">May 17, 2021</span>
-													</div>
-												</li>
-												<li>
-													<div class="sidebar-post-data">
-														<h5 class="sidebar-post-title"><a
-																href="blog-post-classic-sidebar.html">How to Win Friends and
-																Influence People?</a></h5>
-														<!-- <span class="sidebar-post-author">By: <a href="">Henry Harrison</a></span> -->
-														<span class="sidebar-post-date">May 21, 2021</span>
-													</div>
-												</li>
+									
+								<div class="tt-col-lg-4">
+									<h3>Prensa</h3>
+									<hr>
+
+
+									<!-- Begin sidebar widget -->
+									<div class="sidebar-widget sidebar-tags">
+										<h3 class="sidebar-heading">Tags</h3>
+										<div class="sidebar-tags-list">
+											<ul>
+												<li><a href="#">#FedericoGarcíaLorca</a></li>
+												<li><a href="#">#Lorca</a></li>
+												<li><a href="#">#PoesíaLorca</a></li>
+												<li><a href="#">#TeatroLorca</a></li>
+												<li><a href="#">#GeneraciónDel27</a></li>
+												<li><a href="#">#BodasDeSangre</a></li>
+												<li><a href="#">#LaCasaDeBernardaAlba</a></li>
+												<li><a href="#">#RomanceroGitano</a></li>
+												<li><a href="#">#LorcaVive</a></li>
+												<li><a href="#">#ArteYLiteratura</a></li>
+												<li><a href="#">#LorcaEnGranada</a></li>
+
 											</ul>
-										</div>
-										<!-- End sidebar widget -->
-	
-										<!-- Begin sidebar widget -->
-										<div class="sidebar-widget sidebar-comments-list">
-											<h3 class="sidebar-heading">Recent Comments</h3>
-											<ul class="list-unstyled">
-												<li class="sidebar-comment">
-													<div class="sidebar-comment-meta">
-														<div class="sidebar-comment-data">
-															<span class="sidebar-comment-author"><a href="">John
-																	Doe</a></span>
-															<span class="sidebar-comment-date">May 14, 2021</span>
-														</div>
-													</div>
-													<div class="sidebar-comment-text">
-														<a href="">Aliquet praesent tempor ac dolor aliquet. Risus mi vitae
-															hendrerit orci vitae amet lacus tertis ...</a>
-													</div>
-												</li>
-	
-												<li class="sidebar-comment">
-													<div class="sidebar-comment-meta">
-														<div class="sidebar-comment-data">
-															<span class="sidebar-comment-author"><a href="">David
-																	Bradley</a></span>
-															<span class="sidebar-comment-date">May 14, 2021</span>
-														</div>
-													</div>
-													<div class="sidebar-comment-text">
-														<a href="">Laculis molestie rhoncus. Amet maecenas ut orci id dui.
-															Et dui morbi. Non mauris nautis trettis ...</a>
-													</div>
-												</li>
-	
-												<li class="sidebar-comment">
-													<div class="sidebar-comment-meta">
-														<div class="sidebar-comment-data">
-															<span class="sidebar-comment-author"><a href="">Kate
-																	Dixon</a></span>
-															<span class="sidebar-comment-date">May 14, 2021</span>
-														</div>
-													</div>
-													<div class="sidebar-comment-text">
-														<a href="">Feugiat fringilla sequi. Anunc adipiscing nisl lorem
-															morbi tincidunt gravida vistrim nocktac fitset ...</a>
-													</div>
-												</li>
-											</ul>
-										</div>
-										<!-- End sidebar widget -->
-	
-										<!-- Begin sidebar widget -->
-										<div class="sidebar-widget sidebar-tags">
-											<h3 class="sidebar-heading">Tags</h3>
-											<div class="sidebar-tags-list">
-												<ul>
-													<li><a href="#">#portfolio</a></li>
-													<li><a href="#">#multipurpose</a></li>
-													<li><a href="#">#minimal</a></li>
-													<li><a href="#">#agency</a></li>
-													<li><a href="#">#creatives</a></li>
-													<li><a href="#">#freelancers</a></li>
-													<li><a href="#">#design</a></li>
-													<li><a href="#">#bootstrap</a></li>
-													<li><a href="#">#responsive</a></li>
-													<li><a href="#">#simple</a></li>
-													<li><a href="#">#creative</a></li>
-													<li><a href="#">#blog</a></li>
-													<li><a href="#">#wordpress</a></li>
-													<li><a href="#">#black &amp; white</a></li>
-												</ul>
-											</div> <!-- /.sidebar-tags-list -->
-										</div>
-										<!-- End sidebar widget -->
-	
-										<!-- Begin sidebar widget -->
-										<div class="sidebar-widget sidebar-meta">
-											<h3 class="sidebar-heading">Menu</h3>
-											<ul class="list-unstyled">
-												<li><a href="">Inicio</a></li>
-												<li><a href="">Nosotros</a></li>
-												<li><a href="">Galeria</a></li>
-												<li><a href="#" class="tt-link">Contacto</a></li>
-											</ul>
-										</div>
-										<!-- End sidebar widget -->
-	
+										</div> <!-- /.sidebar-tags-list -->
 									</div>
+									<!-- End sidebar widget -->
+
+									<!-- Begin sidebar widget -->
+									<div class="sidebar-widget sidebar-meta">
+										<h3 class="sidebar-heading">Menu</h3>
+										<ul class="list-unstyled">
+											<li><a href="index.html">Inicio</a></li>
+											<li><a href="nosotros.html">Nosotros</a></li>
+											<li><a href="galeria.html">Galeria</a></li>
+											<li><a href="contacto.html" class="tt-link">Contacto</a></li>
+										</ul>
+									</div>
+									<!-- End sidebar widget -->
+
+								</div>
+								<!-- End sidebar (classic) -->
 						
 								</div> <!-- /.row -->
 						
@@ -435,7 +359,7 @@
 		
 									<!-- Use if destination page contains page header image -->
 									<div class="tt-pn-image">
-										<img src="assets/img/page-header/ph-1.png" alt="image">
+										<img src="/assets/img/page-header/ph-1.png" alt="image">
 									</div>
 								</div>
 								<!-- End page nav -->
