@@ -1,7 +1,9 @@
 ---
+import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/inicio/Hero.astro';
 import Cita from '../components/inicio/Cita.astro';
+import VideoPresentacion from '../components/inicio/VideoPresentacion.astro';
 import Asociacion from '../components/inicio/Asociacion.astro';
 import Exposicion from '../components/inicio/Exposicion.astro';
 import ObrasDestacadas from '../components/inicio/ObrasDestacadas.astro';
@@ -11,11 +13,30 @@ import Versos from '../components/inicio/Versos.astro';
 import Llamada from '../components/inicio/Llamada.astro';
 import UltimosArticulos from '../components/inicio/UltimosArticulos.astro';
 import { seoInicio, citaPrincipal } from '../data/inicio';
+import { video } from '../data/video';
+import { organizacionRef, urlAbsoluta } from '../lib/jsonld';
+
+const miniatura = await getImage({ src: video.portadaHorizontal, width: 1280, format: 'jpg' });
+const jsonLd = [
+  {
+    '@type': 'VideoObject',
+    name: video.titulo,
+    description: video.descripcion,
+    thumbnailUrl: urlAbsoluta(miniatura.src),
+    uploadDate: video.publicado,
+    duration: video.duracionIso,
+    contentUrl: urlAbsoluta(video.horizontal),
+    inLanguage: 'es-ES',
+    transcript: video.transcripcion.join(' '),
+    publisher: organizacionRef,
+  },
+];
 ---
 
-<BaseLayout title={seoInicio.titulo} description={seoInicio.descripcion}>
+<BaseLayout title={seoInicio.titulo} description={seoInicio.descripcion} jsonLd={jsonLd}>
   <Hero />
   <Cita texto={citaPrincipal.texto} autor={citaPrincipal.autor} />
+  <VideoPresentacion />
   <Asociacion />
   <Exposicion />
   <ObrasDestacadas />

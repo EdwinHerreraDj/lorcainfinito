@@ -1,0 +1,103 @@
+---
+/**
+ * Vídeo de presentación. En móvil se reproduce la versión vertical y en
+ * ordenador la horizontal. No se descarga nada hasta pulsar «play».
+ */
+import { Image } from 'astro:assets';
+import { video } from '../../data/video';
+---
+
+<section class="contenedor pb-24 lg:pb-36" aria-labelledby="video-titulo">
+  <div class="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between lg:mb-14">
+    <div class="max-w-2xl">
+      <p data-anim="aparecer" class="rotulo">Lorca Infinito en un minuto</p>
+      <h2 id="video-titulo" data-anim="titulo" class="titulo-seccion mt-5">
+        Hay voces que el tiempo no consigue <em class="text-granada-claro">apagar</em>
+      </h2>
+    </div>
+  </div>
+
+  <div data-anim="imagen" data-video class="relative mx-auto aspect-[9/16] max-w-md overflow-hidden rounded-sm bg-noche shadow-2xl shadow-black/60 md:aspect-video md:max-w-none">
+    <video
+      class="absolute inset-0 size-full bg-noche object-cover"
+      controls
+      playsinline
+      preload="none"
+      data-vertical={video.vertical}
+      data-horizontal={video.horizontal}
+      aria-label={video.titulo}
+    >
+      <source src={video.vertical} type="video/mp4" media="(max-width: 767px)" />
+      <source src={video.horizontal} type="video/mp4" />
+    </video>
+
+    <!-- Portada con botón de reproducir (se oculta al empezar) -->
+    <button
+      type="button"
+      data-play
+      class="group absolute inset-0 z-10 block size-full cursor-pointer"
+      data-cursor="Ver<br>vídeo"
+      aria-label="Reproducir el vídeo de presentación (1 minuto, con sonido)"
+    >
+      <Image
+        src={video.portadaVertical}
+        alt=""
+        widths={[400, 640, 900]}
+        sizes="(min-width: 448px) 28rem, 100vw"
+        class="absolute inset-0 size-full object-cover md:hidden"
+      />
+      <Image
+        src={video.portadaHorizontal}
+        alt=""
+        widths={[768, 1280, 1920]}
+        sizes="(min-width: 1280px) 80rem, 100vw"
+        class="absolute inset-0 hidden size-full object-cover md:block"
+      />
+      <span class="absolute inset-0 bg-noche/25 transition-colors duration-500 group-hover:bg-noche/10"></span>
+      <span class="absolute top-1/2 left-1/2 flex size-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-granada text-papel shadow-2xl shadow-black/50 transition-transform duration-500 group-hover:scale-110 sm:size-28">
+        <svg viewBox="0 0 24 24" class="ml-1 size-9" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"></path></svg>
+      </span>
+      <span class="absolute inset-x-0 bottom-5 text-center text-xs font-semibold tracking-rotulo text-papel uppercase">
+        Con sonido · 1 min
+      </span>
+    </button>
+  </div>
+
+  <details class="group mx-auto mt-6 max-w-3xl">
+    <summary class="flex cursor-pointer list-none items-center justify-center gap-3 text-sm text-ceniza transition-colors hover:text-papel [&::-webkit-details-marker]:hidden">
+      Leer la transcripción
+      <span aria-hidden="true" class="text-granada-claro transition-transform duration-300 group-open:rotate-45">+</span>
+    </summary>
+    <div class="mt-6 space-y-4 border-l-2 border-granada pl-6 font-display text-xl leading-relaxed text-papel/85 italic">
+      {video.transcripcion.map((p) => <p>{p}</p>)}
+    </div>
+  </details>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-video]').forEach((caja) => {
+    const v = caja.querySelector('video')!;
+    const boton = caja.querySelector<HTMLButtonElement>('[data-play]');
+    const movil = () => window.matchMedia('(max-width: 767px)').matches;
+
+    boton?.addEventListener('click', () => {
+      // Elegimos la versión según la pantalla (por si el navegador ignora media en <source>)
+      const deseada = movil() ? v.dataset.vertical! : v.dataset.horizontal!;
+      if (!v.currentSrc.endsWith(deseada)) {
+        v.src = deseada;
+      }
+      boton.hidden = true;
+      v.play().catch(() => {
+        boton.hidden = false;
+      });
+    });
+
+    // Se pausa si sale de la pantalla
+    new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting && !v.paused) v.pause();
+      },
+      { threshold: 0.25 },
+    ).observe(caja);
+  });
+</script>
