@@ -162,6 +162,15 @@ html.anim [data-hito].activo .hito-anio {
   @apply text-granada-claro;
 }
 
+/* Documentos protegidos: ni seleccionar, ni arrastrar, ni menú de «guardar imagen» en móvil */
+[data-protegido],
+[data-protegido] img {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
 /* Sin barra de desplazamiento en la galería horizontal táctil */
 .sin-barra {
   scrollbar-width: none;

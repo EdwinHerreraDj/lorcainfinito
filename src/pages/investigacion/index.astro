@@ -55,14 +55,16 @@ const jsonLd = [
               data-cursor="Leer<br>expediente"
             >
               <div class:list={['md:col-span-5', { 'md:order-2 md:col-start-8': i % 2 === 1 }]}>
-                <div data-anim="imagen" class="mx-auto aspect-[3/4] max-w-sm overflow-hidden rounded-sm bg-papel shadow-2xl shadow-black/60 md:max-w-none">
+                <div data-anim="imagen" data-protegido class="relative mx-auto aspect-[3/4] max-w-sm overflow-hidden rounded-sm bg-papel shadow-2xl shadow-black/60 md:max-w-none">
                   <Image
                     src={inv.data.imagen}
                     alt={inv.data.imagenAlt}
                     widths={[360, 540, 720]}
                     sizes="(min-width: 768px) 38vw, 24rem"
                     class="size-full object-cover object-top transition duration-700 ease-out group-hover:scale-[1.04]"
+                    draggable="false"
                   />
+                  <span aria-hidden="true" class="absolute inset-0"></span>
                 </div>
               </div>
               <div class:list={['md:col-span-7', { 'md:order-1': i % 2 === 1 }]}>
@@ -101,5 +103,14 @@ const jsonLd = [
         ))
       }
     </ol>
+    <p class="mt-10 max-w-3xl text-xs leading-relaxed text-ceniza">
+      © {new Date().getFullYear()} Lorca Infinito. Los documentos que se muestran pertenecen al fondo documental de Lorca Infinito.
+      Queda prohibida su reproducción, total o parcial, sin autorización expresa.
+      <a href="/aviso-legal#fondo-documental" class="text-papel underline underline-offset-2 hover:text-granada-claro">Más información</a>.
+    </p>
   </section>
 </BaseLayout>
+
+<script>
+  import '../../scripts/proteger';
+</script>

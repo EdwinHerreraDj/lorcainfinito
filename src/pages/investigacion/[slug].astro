@@ -37,6 +37,9 @@ const numero = numeroExpediente(data.orden);
 const grande = await getImage({ src: data.imagen, width: Math.min(1600, data.imagen.width), format: 'webp', quality: 85 });
 const social = await getImage({ src: data.imagen, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg' });
 
+const anio = new Date().getFullYear();
+const avisoDerechos = `© ${anio} Lorca Infinito. Documento original del fondo documental de Lorca Infinito. Queda prohibida su reproducción, total o parcial, sin autorización expresa.`;
+
 const migas: Miga[] = [
   { texto: 'Inicio', href: '/' },
   { texto: 'Investigación', href: '/investigacion' },
@@ -50,7 +53,18 @@ const jsonLd = [
     description: data.descripcion,
     url: urlAbsoluta(ruta),
     mainEntityOfPage: urlAbsoluta(ruta),
-    image: urlAbsoluta(social.src),
+    image: {
+      '@type': 'ImageObject',
+      contentUrl: urlAbsoluta(grande.src),
+      caption: data.pie,
+      creditText: 'Fondo documental de Lorca Infinito',
+      copyrightNotice: avisoDerechos,
+      copyrightHolder: organizacionRef,
+      license: urlAbsoluta('/aviso-legal#fondo-documental'),
+      acquireLicensePage: urlAbsoluta('/contacto'),
+    },
+    copyrightHolder: organizacionRef,
+    copyrightYear: anio,
     datePublished: data.fecha.toISOString(),
     inLanguage: 'es-ES',
     author: organizacionRef,
@@ -82,6 +96,7 @@ const jsonLd = [
           <button
             type="button"
             data-ampliar
+            data-protegido
             class="group relative block w-full cursor-zoom-in overflow-hidden rounded-sm bg-papel shadow-2xl shadow-black/60"
             data-cursor="Ampliar"
             aria-label="Ampliar el documento para leerlo"
@@ -96,10 +111,13 @@ const jsonLd = [
                 loading="eager"
                 fetchpriority="high"
                 class="w-full"
+                draggable="false"
               />
             </div>
+            <!-- Capa transparente: el clic derecho no ofrece «guardar imagen» -->
+            <span aria-hidden="true" class="absolute inset-0"></span>
             <span
-              class="absolute right-4 bottom-4 rounded-full bg-noche/85 px-4 py-2 text-xs font-semibold tracking-wide text-papel backdrop-blur-sm transition-colors group-hover:bg-granada"
+              class="absolute top-4 right-4 rounded-full bg-noche/85 px-4 py-2 text-xs font-semibold tracking-wide text-papel backdrop-blur-sm transition-colors group-hover:bg-granada"
             >
               Ampliar documento
             </span>
@@ -108,6 +126,13 @@ const jsonLd = [
             <p class="font-display text-xl leading-snug text-papel/90 italic">{data.pie}</p>
             <p class="mt-2 text-xs font-semibold tracking-rotulo text-ceniza uppercase">{data.fondo}</p>
           </figcaption>
+          <p class="mt-5 flex gap-3 rounded-sm border border-papel/10 bg-carbon px-4 py-3 text-xs leading-relaxed text-ceniza">
+            <span aria-hidden="true" class="font-display text-lg leading-none text-granada-claro">©</span>
+            <span>
+              {avisoDerechos}
+              <a href="/contacto" class="text-papel underline underline-offset-2 hover:text-granada-claro">Solicitar autorización</a>.
+            </span>
+          </p>
         </div>
       </figure>
 
@@ -198,11 +223,16 @@ const jsonLd = [
       <p class="truncate text-sm text-ceniza">{data.documento} · {data.fechaDocumento}</p>
       <button type="button" data-cerrar class="boton-secundario shrink-0 cursor-pointer px-5 py-2.5" autofocus>Cerrar</button>
     </div>
-    <img src={grande.src} alt={data.imagenAlt} width={grande.attributes.width} height={grande.attributes.height} class="mx-auto block h-auto w-full max-w-4xl px-3 pb-10 sm:px-8" loading="lazy" decoding="async" />
+    <div class="relative mx-auto max-w-4xl px-3 sm:px-8" data-protegido>
+      <img src={grande.src} alt={data.imagenAlt} width={grande.attributes.width} height={grande.attributes.height} class="block h-auto w-full" loading="lazy" decoding="async" draggable="false" />
+      <span aria-hidden="true" class="absolute inset-0"></span>
+    </div>
+    <p class="mx-auto max-w-4xl px-3 py-6 text-center text-xs text-ceniza sm:px-8">{avisoDerechos}</p>
   </dialog>
 </BaseLayout>
 
 <script>
+  import '../../scripts/proteger';
   const visor = document.getElementById('visor') as HTMLDialogElement | null;
   document.querySelector('[data-ampliar]')?.addEventListener('click', () => visor?.showModal());
   visor?.querySelector('[data-cerrar]')?.addEventListener('click', () => visor.close());
